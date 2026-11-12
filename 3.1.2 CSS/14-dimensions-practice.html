@@ -5,25 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>14｜CSS 寬度與高度練習</title>
     <style>
-        /* 示範用的基礎樣式 */
+        /* 頁面起始樣式 */
         img { height: auto; }
 
-        .container {
-          width: 90%;
-          max-width: 900px;
-          margin: 0 auto;
-        }
-        img { max-width: 100%; }
-
-        /* TODO：依題目修改或補上規則。 */
+        /* 在這裡輸入本課的 CSS 規則。 */
     </style>
 </head>
 <body>
     <!--
         動手做（投影片第 36 頁）
 
-        1. 改變瀏覽器寬度。
-        2. 觀察內容如何縮放。
+        對照範例：14-dimensions-example.html
+        讀碼提示：容器可同時有相對寬度與最大寬度，圖片也可限制最大寬度。
+        可參考的片段：margin: 0 auto;
+
+        在本檔手打，或只複製需要的片段，再補齊其他程式碼。
+        做完後用瀏覽器核對結果，再做檔案末尾的延伸變化。
+
+        1. 把 .container 設成寬 90%、最大寬度 480px 並水平置中，另限制 img 的最大寬度為 100%。用寬、窄視窗測試。
 
         自我檢查：容器置中且有最大寬度，圖片不超出容器。
     -->
@@ -32,5 +31,9 @@
         <h1>可縮放的容器與圖片</h1>
         <img src="images/cat.webp" alt="小貓" width="640">
     </main>
+    <!--
+        延伸變化
+        暫時停用 img 的 max-width，在窄視窗比較圖片是否溢出，再恢復設定。
+    -->
 </body>
 </html>

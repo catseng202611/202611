@@ -5,26 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>23｜CSS Position練習</title>
     <style>
-        /* 示範用的基礎樣式 */
+        /* 頁面起始樣式 */
         .parent { max-width: 360px; min-height: 100px; padding: 12px; background: #e0f2fe; }
         .badge { padding: 4px 8px; background: #fef08a; }
 
-        .parent { position: relative; }
-        .badge {
-          position: absolute;
-          top: 8px;
-          right: 8px;
-        }
-
-        /* TODO：依題目修改或補上規則。 */
+        /* 在這裡輸入本課的 CSS 規則。 */
     </style>
 </head>
 <body>
     <!--
         動手做（投影片第 58 頁）
 
-        1. 將 badge 放進 parent。
-        2. 觀察右上角定位。
+        對照範例：23-position-example.html
+        讀碼提示：外層提供定位基準，角標用絕對定位與偏移量。
+        可參考的片段：position: relative;
+
+        在本檔手打，或只複製需要的片段，再補齊其他程式碼。
+        做完後用瀏覽器核對結果，再做檔案末尾的延伸變化。
+
+        1. 把 .badge 移進 .parent，再寫定位規則讓角標距離卡片頂端與右邊各 8px。
 
         自我檢查：角標定位在卡片右上方。
     -->
@@ -33,5 +32,9 @@
         <p>卡片內容</p>
     </div>
     <span class="badge">新品</span>
+    <!--
+        延伸變化
+        用 bottom 和 left 取代 top 和 right，讓角標移到卡片左下方。
+    -->
 </body>
 </html>

@@ -5,26 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>21｜CSS Flexbox 對齊練習</title>
     <style>
-        /* 示範用的基礎樣式 */
+        /* 頁面起始樣式 */
         .row { border: 1px solid #94a3b8; }
         .card { padding: 12px; background: #dbeafe; }
 
-        .row {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          min-height: 160px;
-        }
-
-        /* TODO：依題目修改或補上規則。 */
+        /* 在這裡輸入本課的 CSS 規則。 */
     </style>
 </head>
 <body>
     <!--
         動手做（投影片第 52 頁）
 
-        1. 比較 center 與 space-between。
-        2. 觀察 align-items 的效果。
+        對照範例：21-flex-align-example.html
+        讀碼提示：justify-content 控制主軸，align-items 控制交叉軸。
+        可參考的片段：align-items: flex-start;
+
+        在本檔手打，或只複製需要的片段，再補齊其他程式碼。
+        做完後用瀏覽器核對結果，再做檔案末尾的延伸變化。
+
+        1. 讓 .row 成為高度至少 160px 的 Flexbox 容器，將卡片集中在主軸中央並靠上對齊。
 
         自我檢查：能分別觀察水平分布與垂直對齊。
     -->
@@ -34,5 +33,9 @@
         <div class="card">第二張<br>較高的內容</div>
         <div class="card">第三張</div>
     </div>
+    <!--
+        延伸變化
+        將 flex-direction 改成 column；調整 justify-content 與 align-items，讓卡片靠左並沿垂直方向分布。
+    -->
 </body>
 </html>

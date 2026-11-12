@@ -1,26 +1,35 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+    <!-- 文件設定：字元編碼、分頁標題與本頁需要的資源。 -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>28｜CSS RWD 與 @media</title>
+    <!-- 本頁樣式：對照下方元素與選擇器。 -->
     <style>
         /* 示範用的基礎樣式 */
         .card { padding: 12px; background: #dbeafe; }
 
+        /* 預設版面：先排成兩欄。 */
         .cards { display: grid;
           grid-template-columns: 1fr 1fr; }
+        /* 窄視窗：在 600px 及更窄時覆寫欄數。 */
         @media (max-width: 600px) {
           .cards { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
+    <!-- 示範內容：先寫預設欄數，再用媒體查詢覆寫窄視窗樣式。 -->
     <div class="cards">
         <div class="card">卡片 1</div>
         <div class="card">卡片 2</div>
         <div class="card">卡片 3</div>
         <div class="card">卡片 4</div>
     </div>
+    <!--
+        接著動手做
+        開啟 28-rwd-practice.html，完成基本題後，再做檔案末尾的延伸變化。
+    -->
 </body>
 </html>

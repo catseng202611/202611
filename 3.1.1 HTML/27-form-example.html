@@ -1,15 +1,23 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+    <!-- 文件設定：字元編碼、分頁標題與本頁需要的資源。 -->
     <meta charset="UTF-8">
     <title>27｜form：表單提交</title>
 </head>
 <body>
+    <!-- 示範內容：form 指定提交方式和目的地，欄位的 name 成為參數名稱。 -->
     <form action="hello.html" method="get">
+        <!-- 輸入欄位：name 對應送出後網址中的參數名稱。 -->
         <input type="text" name="keyword">
+        <!-- 提交按鈕：送出本表單的資料。 -->
         <button type="submit">搜尋</button>
     </form>
 
     <!-- 觀察：GET 可在網址查詢字串看到欄位 -->
+    <!--
+        接著動手做
+        開啟 27-form-practice.html，完成基本題後，再做檔案末尾的延伸變化。接著可到 27-form-practice-02.html 用 Network 檢查提交資料。
+    -->
 </body>
 </html>

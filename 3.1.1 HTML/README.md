@@ -6,8 +6,10 @@
 
 1. 在 VS Code 選擇「檔案 → 開啟資料夾」，開啟「3.1.1 HTML」。
 2. 在擴充功能中安裝 Live Server。右鍵點選想預覽的 HTML 檔案，選擇 **Open with Live Server**。
-3. 先開啟 **Example**，對照程式碼與瀏覽器畫面，再打開對應的 **Practice**，閱讀原始碼中的題目註解，在指定位置自行實作。儲存後回到瀏覽器觀察結果。
-4. 題目指定另建或修改 hello.html、img.html、text.html、style.css 或 app.js 時，請在自己的練習資料夾操作。需要測試相對路徑時，把題目用到的檔案放在同一個練習資料夾，並從該資料夾啟動 Live Server。
+3. 先讀 Example 的分段註解，再到 Practice 依提示手打或複製需要的片段，補齊程式碼後用瀏覽器驗證。
+4. 基本題與延伸變化都在現有 Practice 檔完成。題目用到的圖片、外部 CSS 和 JavaScript 已附在教材中。
+
+完成 Practice 的基本題後，請到檔案末尾做「延伸變化」，依題目核對修改結果。
 
 ## 章節與檔案對照
 

@@ -5,22 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>05｜CSS 選擇器進階練習</title>
     <style>
-        h1, h2 { color: navy; }
-        article p { line-height: 1.6; }
-        article > p { color: green; }
-        input[type="text"] {
-          border: 1px solid gray;
-        }
-
-        /* TODO：依題目修改或補上規則。 */
+        /* 在這裡輸入本課的 CSS 規則。 */
     </style>
 </head>
 <body>
     <!--
         動手做（投影片第 14 頁）
 
-        1. 觀察逗號與空白的差別。
-        2. 用 AI 解釋 > 的用途。
+        對照範例：05-advanced-selectors-example.html
+        讀碼提示：空格選後代，> 選直屬子元素。
+        可參考的片段：article > p
+
+        在本檔手打，或只複製需要的片段，再補齊其他程式碼。
+        做完後用瀏覽器核對結果，再做檔案末尾的延伸變化。
+
+        1. 用後代選擇器把 article 內段落的行高設為 1.6，用子元素選擇器只把直屬段落設為紫色。再移除 >，確認巢狀段落也變紫。
 
         自我檢查：直屬段落與巢狀段落有相同行高，只有直屬段落是綠色。
     -->
@@ -36,5 +35,9 @@
     <p>我是 article 外面的段落。</p>
     <label>姓名 <input type="text"></label>
     <label>數量 <input type="number"></label>
+    <!--
+        延伸變化
+        用屬性選擇器為文字欄加上灰色邊框，再將 text 改為 number，確認邊框轉到數量欄。
+    -->
 </body>
 </html>

@@ -5,29 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>29｜CSS 變數練習</title>
     <style>
-        /* 示範用的基礎樣式 */
-        button { padding: 8px 16px; border: 0; color: white; }
+        /* 頁面起始樣式 */
+        button { padding: 8px 16px; border: 0; color: #111; }
 
-        :root { --main-color: #4f46e5; }
-        h1 { color: var(--main-color); }
-        button {
-          background: var(--main-color);
-        }
-
-        /* TODO：依題目修改或補上規則。 */
+        /* 在這裡輸入本課的 CSS 規則。 */
     </style>
 </head>
 <body>
     <!--
         動手做（投影片第 71 頁）
 
-        1. 只改變一處主色。
-        2. 觀察標題與按鈕一起改變。
+        對照範例：29-variables-example.html
+        讀碼提示：在 :root 定義自訂屬性，使用 var() 讀取同一個值。
+        可參考的片段：var(--main-color)
+
+        在本檔手打，或只複製需要的片段，再補齊其他程式碼。
+        做完後用瀏覽器核對結果，再做檔案末尾的延伸變化。
+
+        1. 在 :root 定義主色變數，讓 h1 文字和按鈕背景都用 var() 讀取它。再改一次變數確認兩者同步。
 
         自我檢查：只修改自訂屬性就能同時變更標題與按鈕。
     -->
 
     <h1>共用主色</h1>
     <button type="button">共用主色的按鈕</button>
+    <!--
+        延伸變化
+        新增一個間距變數，用 var() 控制按鈕內距與標題下方的間距，再修改變數驗證兩處同步更新。
+    -->
 </body>
 </html>

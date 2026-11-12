@@ -5,22 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>28｜CSS RWD 與 @media練習</title>
     <style>
-        /* 示範用的基礎樣式 */
+        /* 頁面起始樣式 */
         .card { padding: 12px; background: #dbeafe; }
 
-        .cards { display: grid;
-          grid-template-columns: 1fr 1fr; }
-
-        /* TODO：加入媒體查詢，在 600px 及更窄時改為一欄。 */
+        /* 在這裡輸入本課的 CSS 規則。 */
     </style>
 </head>
 <body>
     <!--
         動手做（投影片第 69 頁）
 
-        1. 加入媒體查詢，將窄視窗的卡片排成一欄。
-        2. 將視窗縮小到手機寬度。
-        3. 觀察兩欄變成一欄。
+        對照範例：28-rwd-example.html
+        讀碼提示：先寫預設欄數，再用媒體查詢覆寫窄視窗樣式。
+        可參考的片段：@media (max-width: 600px)
+
+        在本檔手打，或只複製需要的片段，再補齊其他程式碼。
+        做完後用瀏覽器核對結果，再做檔案末尾的延伸變化。
+
+        1. 用 Grid 將 .cards 排成等寬兩欄，再加上 600px 的媒體查詢改成一欄。分別在 601px 與 600px 測試。
 
         自我檢查：600px 及更窄的視窗顯示一欄。
     -->
@@ -31,5 +33,9 @@
         <div class="card">卡片 3</div>
         <div class="card">卡片 4</div>
     </div>
+    <!--
+        延伸變化
+        再加一個 1000px 起生效的三欄版面，驗證 599px、800px 與 1100px 三種欄數。
+    -->
 </body>
 </html>

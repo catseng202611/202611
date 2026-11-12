@@ -5,24 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>18｜CSS box-sizing練習</title>
     <style>
-        /* TODO：在比較前後寬度時切換 box-sizing。 */
-        .box {
-          width: 200px;
-          padding: 20px;
-          border: 2px solid blue;
-        }
+        /* 在這裡輸入本課的 CSS 規則。 */
     </style>
 </head>
 <body>
     <!--
         動手做（投影片第 45 頁）
 
-        1. 用 F12 量出預設盒模型的外框寬度。
-        2. 加入 border-box，再量一次外框寬度。
+        對照範例：18-box-sizing-example.html
+        讀碼提示：border-box 把內距與邊框計入指定的寬度。
+        可參考的片段：box-sizing: border-box;
+
+        在本檔手打，或只複製需要的片段，再補齊其他程式碼。
+        做完後用瀏覽器核對結果，再做檔案末尾的延伸變化。
+
+        1. 為 .box 設定 200px 寬、20px 內距與 2px 邊框，量出外框寬度。再加上 border-box，確認寬度由 244px 變為 200px。
 
         自我檢查：同樣寫 width: 200px 時，能量出 244px 與 200px 的外框。
     -->
 
     <div class="box">寬度設為 200px。</div>
+    <!--
+        延伸變化
+        將 padding 改成 30px，分別量出兩種盒模型的內容寬度。
+    -->
 </body>
 </html>

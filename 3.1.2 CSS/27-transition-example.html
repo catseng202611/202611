@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+    <!-- 文件設定：字元編碼、分頁標題與本頁需要的資源。 -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>27｜CSS Transition</title>
+    <!-- 本頁樣式：對照下方元素與選擇器。 -->
     <style>
         /* 示範用的基礎樣式 */
         .button { padding: 8px 16px; border: 0; color: white; }
@@ -12,12 +14,18 @@
           background: steelblue;
           transition: background-color .3s;
         }
+        /* 目標樣式：滑鼠移入時改用這個背景色。 */
         .button:hover {
           background: navy;
         }
     </style>
 </head>
 <body>
+    <!-- 示範內容：把 transition 寫在一般狀態，hover 只設定變化後的值。 -->
     <button class="button" type="button">觀察背景過渡</button>
+    <!--
+        接著動手做
+        開啟 27-transition-practice.html，完成基本題後，再做檔案末尾的延伸變化。
+    -->
 </body>
 </html>

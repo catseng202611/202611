@@ -4,18 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>03｜CSS 套用方式練習</title>
-    <!-- TODO：加入載入 style.css 的 link。 -->
+    <!-- TODO：先加入載入教材附的 style.css 的 link，再建立並引用 style2.css。 -->
 </head>
 <body>
     <!--
         動手做（投影片第 10 頁）
 
-        1. 將本頁另存為 index.html，並建立同層的 style.css。
-        2. 用外部 CSS 將標題改成紫色，並在 head 加上 link。
+        對照範例：03-apply-css-example.html
+        讀碼提示：link 可引用外部 CSS；亦可依序引用多個 CSS 檔案來改寫或擴充樣式。
+        可參考的片段：<link rel="stylesheet" href="style.css">
+                    <link rel="stylesheet" href="style2.css">
 
-        自我檢查：標題變為紫色，且樣式來自外部檔案。
+        在本檔手打，或只複製需要的片段，再補齊其他程式碼。
+        做完後用瀏覽器核對結果，再做檔案末尾的延伸變化。
+
+        1. 在本頁 head 輸入 link，先引用教材附的 style.css，確認標題變紫色。
+        2. 額外新增一個 style2.css（例如將 h1 改為藍色）並在 head 引用它，確認標題成功改色。
+
+        自我檢查：標題先套用 style.css 變為紫色，再引用 style2.css 後成功改色。
     -->
 
     <h1>哈囉 CSS</h1>
+    <!--
+        延伸變化
+        在 link 下方的 style 元素將同一個 h1 改為綠色，再加行內 style 改為紅色；每次儲存後用 F12 找出顏色的來源。
+    -->
 </body>
 </html>

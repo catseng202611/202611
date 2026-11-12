@@ -5,27 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>24｜CSS Float練習</title>
     <style>
-        img.photo {
-          float: left;
-          margin-right: 16px;
-        }
-        .clear { clear: both; }
-
-        /* TODO：依題目修改或補上規則。 */
+        /* 在這裡輸入本課的 CSS 規則。 */
     </style>
 </head>
 <body>
     <!--
         動手做（投影片第 60 頁）
 
-        1. 將一張圖片放在段落左側。
-        2. 觀察文字繞圖。
+        對照範例：24-float-example.html
+        讀碼提示：float 改變圖片靠邊位置，clear 讓後續段落避開浮動。
+        可參考的片段：float: right;
 
-        自我檢查：文字會繞過左側圖片，clear 段落從圖片下方開始。
+        在本檔手打，或只複製需要的片段，再補齊其他程式碼。
+        做完後用瀏覽器核對結果，再做檔案末尾的延伸變化。
+
+        1. 為圖片設定靠右浮動，左側留 16px，讓文字繞到圖片左側。為 .clear 設定清除浮動，讓最後一段從圖片下方開始。
+
+        自我檢查：文字會繞到圖片左側，clear 段落從圖片下方開始。
     -->
 
     <img class="photo" src="images/cat.webp" alt="小貓" width="120">
-    <p>這一段會繞著左側的圖片排列。縮小瀏覽器視窗，觀察圖片旁還能容納多少文字。當文字超過圖片高度，剩下的文字會回到整行寬度。</p>
+    <p>這一段會繞著浮動的圖片排列。縮小瀏覽器視窗，觀察圖片旁還能容納多少文字。當文字超過圖片高度，剩下的文字會回到整行寬度。</p>
     <p class="clear">這一段從圖片下方開始。</p>
+    <!--
+        延伸變化
+        暫停 .clear 的 clear 宣告，縮窄視窗至兩段靠近圖片時比較，再恢復設定。
+    -->
 </body>
 </html>

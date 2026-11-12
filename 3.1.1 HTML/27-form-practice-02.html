@@ -8,7 +8,14 @@
     <!--
     動手做
 
-    1. 使用 VS Code Live Server 開啟 HTML 表單。
+    對照範例：27-form-example.html
+    讀碼提示：先完成 GET 表單，再於 Network 核對欄位的 name 是否出現在網址參數。
+    可參考的片段：name="keyword"
+
+    在本檔手打，或只複製需要的片段，再補齊其他程式碼。
+    做完後用瀏覽器核對結果，再做檔案末尾的延伸變化。
+
+    1. 參考第 27 課範例，在這頁自己輸入一個 GET 表單，使用 hello.html 作為 action，加入名為 keyword 的搜尋欄與提交按鈕，再用 Live Server 開啟。
     2. 按 F12，切換至 Network（網路） 分頁。
     3. 勾選 Preserve log（保留記錄），再送出表單。
     4. 點選請求，觀察 Headers（標頭） 與 Payload（酬載）。
@@ -16,8 +23,12 @@
     6. POST：資料通常顯示在 Request Body 的 Form Data 中。
     -->
 
-    <!-- 請使用已完成的第 27 課表單進行觀察。Live Server 可展示 GET。POST 即使回傳錯誤，仍可在開發者工具觀察請求。 -->
+    <!-- 在此輸入這一題的表單。Live Server 可展示 GET。POST 即使回傳錯誤，仍可在開發者工具觀察請求。 -->
 
 
+    <!--
+        延伸變化
+        將搜尋欄位的 name 改為 query，再新增一個名為 category 的欄位。送出測試資料，在 Network 找出兩個參數。
+    -->
 </body>
 </html>
