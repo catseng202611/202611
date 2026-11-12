@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>19｜CSS Display</title>
+    <style>
+        /* 示範用的基礎樣式 */
+        span { width: 110px; background: #dbeafe; }
+        .box { background: #eee; }
+
+        .tag { display: inline-block; }
+        .hidden { display: none; }
+        .box { display: block; }
+    </style>
+</head>
+<body>
+    <p>文字 <span>普通 span</span> <span class="tag">標籤 span</span> 文字</p>
+    <div class="box">區塊 div</div>
+    <p class="hidden">這個段落已隱藏。</p>
+</body>
+</html>

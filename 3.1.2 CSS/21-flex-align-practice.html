@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>21｜CSS Flexbox 對齊練習</title>
+    <style>
+        /* 示範用的基礎樣式 */
+        .row { border: 1px solid #94a3b8; }
+        .card { padding: 12px; background: #dbeafe; }
+
+        .row {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          min-height: 160px;
+        }
+
+        /* TODO：依題目修改或補上規則。 */
+    </style>
+</head>
+<body>
+    <!--
+        動手做（投影片第 52 頁）
+
+        1. 比較 center 與 space-between。
+        2. 觀察 align-items 的效果。
+
+        自我檢查：能分別觀察水平分布與垂直對齊。
+    -->
+
+    <div class="row">
+        <div class="card">第一張</div>
+        <div class="card">第二張<br>較高的內容</div>
+        <div class="card">第三張</div>
+    </div>
+</body>
+</html>

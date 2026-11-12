@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>32｜CSS 綜合實作</title>
+    <style>
+        /* 示範用的基礎樣式 */
+        body { font-family: system-ui, sans-serif; line-height: 1.6; }
+        .container { width: 90%; max-width: 900px; margin: 2rem auto; }
+        h1 { color: #1e3a8a; }
+        article { padding: 1rem; border: 1px solid #bfdbfe; border-radius: 8px; background: #eff6ff; }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        @media (max-width: 600px) {
+            .cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+      <h1>我的介紹</h1>
+      <section class="cards">
+        <article>自我介紹</article>
+        <article>我的興趣</article>
+      </section>
+    </main>
+</body>
+</html>

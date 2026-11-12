@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>23｜CSS Position練習</title>
+    <style>
+        /* 示範用的基礎樣式 */
+        .parent { max-width: 360px; min-height: 100px; padding: 12px; background: #e0f2fe; }
+        .badge { padding: 4px 8px; background: #fef08a; }
+
+        .parent { position: relative; }
+        .badge {
+          position: absolute;
+          top: 8px;
+          right: 8px;
+        }
+
+        /* TODO：依題目修改或補上規則。 */
+    </style>
+</head>
+<body>
+    <!--
+        動手做（投影片第 58 頁）
+
+        1. 將 badge 放進 parent。
+        2. 觀察右上角定位。
+
+        自我檢查：角標定位在卡片右上方。
+    -->
+
+    <div class="parent">
+        <p>卡片內容</p>
+    </div>
+    <span class="badge">新品</span>
+</body>
+</html>

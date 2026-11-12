@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>28｜CSS RWD 與 @media</title>
+    <style>
+        /* 示範用的基礎樣式 */
+        .card { padding: 12px; background: #dbeafe; }
+
+        .cards { display: grid;
+          grid-template-columns: 1fr 1fr; }
+        @media (max-width: 600px) {
+          .cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="cards">
+        <div class="card">卡片 1</div>
+        <div class="card">卡片 2</div>
+        <div class="card">卡片 3</div>
+        <div class="card">卡片 4</div>
+    </div>
+</body>
+</html>

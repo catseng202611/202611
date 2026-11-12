@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>28｜CSS RWD 與 @media練習</title>
+    <style>
+        /* 示範用的基礎樣式 */
+        .card { padding: 12px; background: #dbeafe; }
+
+        .cards { display: grid;
+          grid-template-columns: 1fr 1fr; }
+
+        /* TODO：加入媒體查詢，在 600px 及更窄時改為一欄。 */
+    </style>
+</head>
+<body>
+    <!--
+        動手做（投影片第 69 頁）
+
+        1. 加入媒體查詢，將窄視窗的卡片排成一欄。
+        2. 將視窗縮小到手機寬度。
+        3. 觀察兩欄變成一欄。
+
+        自我檢查：600px 及更窄的視窗顯示一欄。
+    -->
+
+    <div class="cards">
+        <div class="card">卡片 1</div>
+        <div class="card">卡片 2</div>
+        <div class="card">卡片 3</div>
+        <div class="card">卡片 4</div>
+    </div>
+</body>
+</html>

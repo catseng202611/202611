@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>24｜CSS Float</title>
+    <style>
+        img.photo {
+          float: left;
+          margin-right: 16px;
+        }
+        .clear { clear: both; }
+    </style>
+</head>
+<body>
+    <img class="photo" src="images/cat.webp" alt="小貓" width="120">
+    <p>這一段會繞著左側的圖片排列。縮小瀏覽器視窗，觀察圖片旁還能容納多少文字。當文字超過圖片高度，剩下的文字會回到整行寬度。</p>
+    <p class="clear">這一段從圖片下方開始。</p>
+</body>
+</html>

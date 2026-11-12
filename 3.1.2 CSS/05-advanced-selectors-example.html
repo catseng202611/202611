@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>05｜CSS 選擇器進階</title>
+    <style>
+        h1, h2 { color: navy; }
+        article p { line-height: 1.6; }
+        article > p { color: green; }
+        input[type="text"] {
+          border: 1px solid gray;
+        }
+    </style>
+</head>
+<body>
+    <h1>進階選擇器</h1>
+    <article>
+        <h2>文章標題</h2>
+        <p>我是 article 的直屬段落。</p>
+        <div>
+            <p>我是 article 的巢狀段落。</p>
+        </div>
+    </article>
+    <p>我是 article 外面的段落。</p>
+    <label>姓名 <input type="text"></label>
+    <label>數量 <input type="number"></label>
+</body>
+</html>

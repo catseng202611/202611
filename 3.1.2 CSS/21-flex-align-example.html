@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>21｜CSS Flexbox 對齊</title>
+    <style>
+        /* 示範用的基礎樣式 */
+        .row { border: 1px solid #94a3b8; }
+        .card { padding: 12px; background: #dbeafe; }
+
+        .row {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          min-height: 160px;
+        }
+    </style>
+</head>
+<body>
+    <div class="row">
+        <div class="card">第一張</div>
+        <div class="card">第二張<br>較高的內容</div>
+        <div class="card">第三張</div>
+    </div>
+</body>
+</html>

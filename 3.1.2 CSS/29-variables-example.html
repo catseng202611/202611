@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>29｜CSS 變數</title>
+    <style>
+        /* 示範用的基礎樣式 */
+        button { padding: 8px 16px; border: 0; color: white; }
+
+        :root { --main-color: #4f46e5; }
+        h1 { color: var(--main-color); }
+        button {
+          background: var(--main-color);
+        }
+    </style>
+</head>
+<body>
+    <h1>共用主色</h1>
+    <button type="button">共用主色的按鈕</button>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>24｜CSS Float練習</title>
+    <style>
+        img.photo {
+          float: left;
+          margin-right: 16px;
+        }
+        .clear { clear: both; }
+
+        /* TODO：依題目修改或補上規則。 */
+    </style>
+</head>
+<body>
+    <!--
+        動手做（投影片第 60 頁）
+
+        1. 將一張圖片放在段落左側。
+        2. 觀察文字繞圖。
+
+        自我檢查：文字會繞過左側圖片，clear 段落從圖片下方開始。
+    -->
+
+    <img class="photo" src="images/cat.webp" alt="小貓" width="120">
+    <p>這一段會繞著左側的圖片排列。縮小瀏覽器視窗，觀察圖片旁還能容納多少文字。當文字超過圖片高度，剩下的文字會回到整行寬度。</p>
+    <p class="clear">這一段從圖片下方開始。</p>
+</body>
+</html>
