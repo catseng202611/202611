@@ -13,7 +13,7 @@ $getname = $_GET["name"] ?? "";
 echo htmlspecialchars( "Get" . $getname,
   ENT_QUOTES, "UTF-8");
    
-$postname = $_GET["name"] ?? "";
+$postname = $_POST["name"] ?? "";
 echo htmlspecialchars( "Post" . post$name,
   ENT_QUOTES, "UTF-8");  
 
