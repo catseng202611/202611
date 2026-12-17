@@ -8,3 +8,12 @@ SELECT ProductCategoryID, COUNT(*) AS ProductCount
 FROM Product
 GROUP BY ProductCategoryID
 HAVING COUNT(*) > 10 ORDER BY ProductCount DESC;
+
+SELECT ProductCategoryID, ProductCount
+FROM (
+    SELECT ProductCategoryID, COUNT(*) AS ProductCount
+    FROM Product
+    GROUP BY ProductCategoryID
+) AS T
+WHERE ProductCount > 10
+ORDER BY ProductCount DESC;

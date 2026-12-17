@@ -4,7 +4,7 @@ PRAGMA table_info('Product');
 PRAGMA index_list('Product');
 -- 外鍵與複合鍵
 PRAGMA table_info('SalesOrderDetail');
-PRAGMA foreign_key_list('SalesOrderDetail');
+PRAGMA foreign_key_list('SalesOrderDetail');--
 -- 資料完整性與約束
 SELECT sql FROM sqlite_schema
 WHERE type = 'table' AND name = 'Product';
