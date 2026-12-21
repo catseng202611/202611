@@ -38,3 +38,9 @@ WHERE ProductNumber >= 'BK'
 SELECT *
 FROM SalesLT.Product
 WHERE ProductNumber = 'BK-R93R-62'; -- N'BK-R93R-62'
+'BK-R93R-62' ： varchar(50)
+N'BK-R93R-62' ： nvarchar(50)
+
+ProductNumber 
+varchar(50) ascii ？
+nvarchar(50) unicode 堃

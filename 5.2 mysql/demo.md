@@ -17,6 +17,10 @@ sudo apt install default-mysql-server default-mysql-clientsudo
 
 ## 使用 root 建立資料庫與帳號
 
+``` bash
+sudo mysql
+```
+
 ``` sql
 -- 'localhost' | '%'
 CREATE DATABASE school_lab
