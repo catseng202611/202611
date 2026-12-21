@@ -35,3 +35,6 @@ FROM Product
 WHERE ProductNumber >= 'BK'
   AND ProductNumber < 'BL';
 
+SELECT *
+FROM SalesLT.Product
+WHERE ProductNumber = 'BK-R93R-62'; -- N'BK-R93R-62'
