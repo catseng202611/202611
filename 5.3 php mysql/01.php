@@ -3,8 +3,8 @@
 
 $conn = new mysqli(
     "localhost",
-    //"dbschoolexec",
-    "dbschoolcrud",
+    "dbschoolexec",
+    //"dbschoolcrud",
     "KaliMysql",
     "school_lab"
 );
