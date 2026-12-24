@@ -127,6 +127,11 @@ BEGIN
     SELECT cid, cname FROM courses;
 END //
 
+CREATE PROCEDURE list_courses_by_cid(IN p_cid INT)
+BEGIN
+    SELECT cid, cname FROM courses WHERE cid = p_cid;
+END //
+
 DELIMITER ;
 
 GRANT EXECUTE ON school_lab.* 
@@ -152,6 +157,7 @@ DELETE FROM courses where cname = 'ASP.NET';
 
 -- 失敗
 CALL list_courses();
+CALL list_courses_by_cid(1);
 
 ```
 
@@ -173,6 +179,7 @@ DELETE courses where cname = 'ASP.NET';
 
 -- 成功
 CALL list_courses();
+CALL list_courses_by_cid(1);
 
 ```
 
@@ -204,6 +211,130 @@ while ($row = $result->fetch_assoc()) {
 }
 
 $conn->close();
+
+?>
+```
+
+### 組字串呼叫 `list_courses_by_cid`（含 SQL Injection 漏洞）
+
+``` php
+<?php
+
+$conn = new mysqli(
+    "localhost",
+    "dbschoolexec",
+    "KaliMysql",
+    "school_lab"
+);
+
+$conn->set_charset("utf8mb4");
+
+$cid = $_GET["cid"] ?? "1";
+
+// 刻意保留 SQL Injection 漏洞（直接組字串）
+$sql = "CALL list_courses_by_cid(" . $cid . ");";
+
+$result = $conn->query($sql);
+
+while ($row = $result->fetch_assoc()) {
+    echo $row["cid"] . "<br />";
+    echo $row["cname"] . "<br />";
+}
+
+$conn->close();
+
+?>
+```
+
+### 用 SQL 組字串查詢（含 SQL Injection 漏洞）
+
+``` php
+<?php
+
+$conn = new mysqli(
+    "localhost",
+    "dbschoolcrud",
+    "KaliMysql",
+    "school_lab"
+);
+
+$conn->set_charset("utf8mb4");
+
+$cid = $_GET["cid"] ?? "1";
+
+// 刻意保留 SQL Injection 漏洞（直接組字串）
+$sql = "SELECT cid, cname FROM courses WHERE cid = " . $cid . ";";
+
+$result = $conn->query($sql);
+
+while ($row = $result->fetch_assoc()) {
+    echo $row["cid"] . "<br />";
+    echo $row["cname"] . "<br />";
+}
+
+$conn->close();
+
+?>
+```
+
+### 使用 PDO 參數化呼叫 `list_courses_by_cid`（防止 SQL Injection）
+
+``` php
+<?php
+
+$pdo = new PDO(
+    "mysql:host=localhost;dbname=school_lab;charset=utf8mb4",
+    "dbschoolexec",
+    "KaliMysql",
+    [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_EMULATE_PREPARES => false,
+    ]
+);
+
+$cid = $_GET["cid"] ?? "1";
+
+$stmt = $pdo->prepare("CALL list_courses_by_cid(:cid)");
+$stmt->bindValue(":cid", $cid, PDO::PARAM_INT);
+$stmt->execute();
+
+while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+    echo $row["cid"] . "<br />";
+    echo $row["cname"] . "<br />";
+}
+
+$pdo = null;
+
+?>
+```
+
+### 使用 PDO 參數化查詢 SQL（防止 SQL Injection）
+
+``` php
+<?php
+
+$pdo = new PDO(
+    "mysql:host=localhost;dbname=school_lab;charset=utf8mb4",
+    "dbschoolcrud",
+    "KaliMysql",
+    [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_EMULATE_PREPARES => false,
+    ]
+);
+
+$cid = $_GET["cid"] ?? "1";
+
+$stmt = $pdo->prepare("SELECT cid, cname FROM courses WHERE cid = :cid");
+$stmt->bindValue(":cid", $cid, PDO::PARAM_INT);
+$stmt->execute();
+
+while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+    echo $row["cid"] . "<br />";
+    echo $row["cname"] . "<br />";
+}
+
+$pdo = null;
 
 ?>
 ```
