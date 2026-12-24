@@ -86,13 +86,13 @@ USE school_lab;
 SHOW TABLES;
 
 -- 查看資料表結構
-DESCRIBE Product;
+DESCRIBE courses;
 
 -- 查看資料表建立語法
-SHOW CREATE TABLE Product;
+SHOW CREATE TABLE courses;
 
 -- 查看資料表索引
-SHOW INDEX FROM Product;
+SHOW INDEX FROM courses;
 
 -- 查看預存程序
 SHOW PROCEDURE STATUS;
