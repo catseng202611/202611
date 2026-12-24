@@ -76,32 +76,26 @@ SELECT CONNECTION_ID();
 ### 受權限限制的資訊查詢
 
 ```sql
--- 查看目前登入帳號
-SELECT USER();
+-- 查看可見的資料庫
+SHOW DATABASES;
 
--- 查看目前有效權限帳號
-SELECT CURRENT_USER();
+-- 查看可見的資料表
+SHOW TABLES;
 
--- 查看目前資料庫
-SELECT DATABASE();
+-- 查看資料表結構
+DESCRIBE Product;
 
--- 查看資料庫版本
-SELECT VERSION();
+-- 查看資料表建立語法
+SHOW CREATE TABLE Product;
 
--- 查看伺服器名稱
-SELECT @@hostname;
+-- 查看資料表索引
+SHOW INDEX FROM Product;
 
--- 查看伺服器時間
-SELECT NOW();
+-- 查看預存程序
+SHOW PROCEDURE STATUS;
 
--- 執行基本運算
-SELECT 1 + 2;
-
--- 查看自身權限
-SHOW GRANTS;
-
--- 查看連線編號
-SELECT CONNECTION_ID();
+-- 查看資料庫使用者（需要額外授權）
+SELECT User, Host FROM mysql.user;
 ```
 
 ## 使用 dbschoolowner
@@ -213,3 +207,25 @@ $conn->close();
 
 ?>
 ```
+
+### 資料庫備份還原
+
+1. 備份
+
+Kali 終端機
+
+``` bash
+sudo mysqldump school_lab > school_lab.sql
+ls -lh school_lab.sql
+```
+
+2. 還原
+
+Kali 終端機
+
+``` bash
+sudo mysql school_lab < school_lab.sql
+sudo mysql school_lab -e "SHOW TABLES;"
+```
+
+
