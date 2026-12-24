@@ -1,24 +1,31 @@
 
 <?php
 
-$conn = new mysqli(
-    "localhost",
+$pdo = new PDO(
+    "mysql:host=localhost;dbname=school_lab;charset=utf8mb4",
     //"dbschoolexec",
     "dbschoolcrud",
     "KaliMysql",
-    "school_lab"
+    [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_EMULATE_PREPARES => false,
+    ]
 );
 
-$conn->set_charset("utf8mb4");
+// 驗證 cid 為正整數，未提供時預設為 1
+$cid = isset($_GET["cid"])
+    ? filter_var($_GET["cid"], FILTER_VALIDATE_INT, ["options" => ["min_range" => 1]])
+    : 1;
 
-$cid = $_GET["cid"] ?? "1";
-
-// 刻意保留 SQL Injection 漏洞（直接組字串）
-$sql = "SELECT cid, cname FROM courses WHERE cid = " . $cid . ";";
-// SELECT cid, cname FROM courses WHERE cid = 1 
-// union
-// select -1, {courses > json > xml > '@@@@'} 
-// order by 1 asc;-- 
+// 使用 PDO Prepared Statement 參數化查詢，防止 SQL Injection
+$rows = [];
+if ($cid !== false) {
+    $stmt = $pdo->prepare("SELECT cid, cname FROM courses WHERE cid = :cid");
+    $stmt->bindValue(":cid", $cid, PDO::PARAM_INT);
+    $stmt->execute();
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+$pdo = null;
 
 ?>
 <!DOCTYPE html>
@@ -48,19 +55,14 @@ $sql = "SELECT cid, cname FROM courses WHERE cid = " . $cid . ";";
                                 </thead>
                                 <tbody>
                                     <?php
-                                    $count = 0;
-                                    $result = $conn->query($sql);
-                                    while ($row = $result->fetch_assoc()):
-                                        $count++;
+                                    $count = count($rows);
+                                    foreach ($rows as $row):
                                     ?>
                                     <tr>
-                                        <td class="ps-4 fw-semibold text-primary"><?php echo $row["cid"]; ?></td>
-                                        <td class="pe-4"><?php echo $row["cname"]; ?></td>
+                                        <td class="ps-4 fw-semibold text-primary"><?php echo htmlspecialchars((string)$row["cid"], ENT_QUOTES, "UTF-8"); ?></td>
+                                        <td class="pe-4"><?php echo htmlspecialchars((string)$row["cname"], ENT_QUOTES, "UTF-8"); ?></td>
                                     </tr>
-                                    <?php
-                                    endwhile;
-                                    $conn->close();
-                                    ?>
+                                    <?php endforeach; ?>
                                     <?php if ($count === 0): ?>
                                     <tr>
                                         <td colspan="2" class="text-center text-muted py-4">No courses found.</td>
