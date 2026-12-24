@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crontab 排程產生器</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'Microsoft JhengHei', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* 自訂捲軸樣式，讓深色程式碼區與多選格更精緻 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 flex-1">
+    <!-- 結果顯示區（高對比深色卡片：表達式與完整指令拆分為上下兩行獨立區塊） -->
+    <section class="bg-slate-900 text-slate-100 rounded-2xl shadow-lg border border-slate-800 overflow-hidden">
+      <div class="p-5 sm:p-6 space-y-5">
+
+        <!-- 第一行：表達式（Expression）獨立區塊 -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="cronExpressionInput" class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              1. 表達式（Expression）— 支援直接編輯雙向解析
+            </label>
+            <div id="parseStatus" class="text-xs font-medium flex items-center gap-1.5 text-emerald-400">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              格式正確
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="cronExpressionInput"
+              type="text"
+              value="0 2 * * *"
+              spellcheck="false"
+              autocomplete="off"
+              aria-label="Crontab 表達式"
+              class="flex-1 bg-slate-950 border border-slate-700 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-3.5 text-xl sm:text-2xl font-mono font-bold text-emerald-400 tracking-wider focus:outline-none transition"
+            />
+            <button
+              id="copyExprBtn"
+              type="button"
+              class="sm:w-40 px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-slate-200 font-medium text-sm border border-slate-700 transition cursor-pointer whitespace-nowrap"
+            >
+              複製表達式
+            </button>
+          </div>
+
+          <!-- 錯誤訊息提示區（預設隱藏） -->
+          <div id="errorBanner" class="hidden rounded-xl bg-rose-500/10 border border-rose-500/30 px-4 py-2.5 text-sm text-rose-300 flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="errorText"></span>
+          </div>
+        </div>
+
+        <!-- 第二行：完整指令（Full Command）獨立區塊 -->
+        <div class="space-y-2 pt-4 border-t border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="commandInput" class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              2. 執行指令與完整排程（Full Command）
+            </label>
+            <span class="text-[11px] text-slate-500">下方預覽支援自動換行，確保長指令完整可見</span>
+          </div>
+
+          <!-- 執行指令輸入框 -->
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="commandInput"
+              type="text"
+              value="/path/to/backup.sh >> /var/log/backup.log 2>&1"
+              spellcheck="false"
+              aria-label="執行指令"
+              placeholder="請輸入欲執行的指令（建議使用絕對路徑）..."
+              class="flex-1 bg-slate-950/70 border border-slate-700 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-2.5 text-sm font-mono text-slate-200 placeholder-slate-600 focus:outline-none transition"
+            />
+            <button
+              id="copyFullBtn"
+              type="button"
+              class="sm:w-40 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-semibold text-sm transition cursor-pointer whitespace-nowrap shadow-sm"
+            >
+              複製完整指令
+            </button>
+          </div>
+
+          <!-- 全寬終端機風格完整指令預覽框 -->
+          <div class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3.5 font-mono text-sm sm:text-base text-slate-100 leading-relaxed whitespace-pre-wrap break-all select-all">
+            <span class="text-slate-500 select-none mr-2">$</span><span id="fullCommandPreview">0 2 * * * /path/to/backup.sh >> /var/log/backup.log 2>&1</span>
+          </div>
+        </div>
+
+        <!-- 中文語意解釋 -->
+        <div class="pt-4 border-t border-slate-800 flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs font-medium shrink-0 self-start">
+            語意說明
+          </span>
+          <p id="humanReadable" class="text-base sm:text-lg font-medium text-white leading-relaxed">
+            每天 02:00 執行
+          </p>
+        </div>
+      </div>
+
+      <!-- 欄位對應微提示列 -->
+      <div class="bg-slate-950/60 border-t border-slate-800 px-5 sm:px-6 py-2.5 flex flex-wrap gap-x-6 gap-y-1 text-xs font-mono text-slate-400">
+        <span><strong class="text-slate-200" id="previewMin">0</strong> 分 (0-59)</span>
+        <span><strong class="text-slate-200" id="previewHour">2</strong> 時 (0-23)</span>
+        <span><strong class="text-slate-200" id="previewDom">*</strong> 日 (1-31)</span>
+        <span><strong class="text-slate-200" id="previewMon">*</strong> 月 (1-12)</span>
+        <span><strong class="text-slate-200" id="previewDow">*</strong> 星期 (0-7)</span>
+      </div>
+    </section>
+
+    <!-- 常用範例一鍵套用 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-semibold text-slate-800">常用排程範例（一鍵套用）</h2>
+        <span class="text-xs text-slate-400">點擊即可覆寫下方設定</span>
+      </div>
+      <div id="presetsContainer" class="flex flex-wrap gap-2">
+        <!-- 由 JS 動態渲染 -->
+      </div>
+    </section>
+
+    <!-- 主要工作區：左側互動式欄位選擇器，右側未來 5 次執行預覽 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- 互動式欄位選擇器 (8 欄) -->
+      <section class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- 分頁籤 -->
+        <div role="tablist" aria-label="Crontab 欄位選擇" class="grid grid-cols-5 border-b border-slate-200 bg-slate-50">
+          <button type="button" data-tab="minute" class="tab-btn py-3.5 px-2 text-sm font-semibold border-b-2 transition cursor-pointer flex flex-col items-center gap-0.5">
+            <span>分</span>
+            <span class="text-[11px] font-mono opacity-75" data-tab-val="minute">0</span>
+          </button>
+          <button type="button" data-tab="hour" class="tab-btn py-3.5 px-2 text-sm font-semibold border-b-2 transition cursor-pointer flex flex-col items-center gap-0.5">
+            <span>時</span>
+            <span class="text-[11px] font-mono opacity-75" data-tab-val="hour">2</span>
+          </button>
+          <button type="button" data-tab="dom" class="tab-btn py-3.5 px-2 text-sm font-semibold border-b-2 transition cursor-pointer flex flex-col items-center gap-0.5">
+            <span>日</span>
+            <span class="text-[11px] font-mono opacity-75" data-tab-val="dom">*</span>
+          </button>
+          <button type="button" data-tab="month" class="tab-btn py-3.5 px-2 text-sm font-semibold border-b-2 transition cursor-pointer flex flex-col items-center gap-0.5">
+            <span>月</span>
+            <span class="text-[11px] font-mono opacity-75" data-tab-val="month">*</span>
+          </button>
+          <button type="button" data-tab="dow" class="tab-btn py-3.5 px-2 text-sm font-semibold border-b-2 transition cursor-pointer flex flex-col items-center gap-0.5">
+            <span>星期</span>
+            <span class="text-[11px] font-mono opacity-75" data-tab-val="dow">*</span>
+          </button>
+        </div>
+
+        <!-- 欄位規則設定內容 -->
+        <div id="fieldEditor" class="p-5 sm:p-6 space-y-5">
+          <!-- 由 JS 動態渲染 -->
+        </div>
+      </section>
+
+      <!-- 未來 5 次執行時間預覽 (4 欄) -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-900 flex items-center gap-2">
+            <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            未來 5 次執行時間
+          </h2>
+          <span id="tzBadge" class="text-[11px] font-mono text-slate-400">本地時間</span>
+        </div>
+
+        <ul id="nextRunsList" class="space-y-2.5">
+          <!-- 由 JS 動態渲染 -->
+        </ul>
+
+        <p class="text-[11px] text-slate-400 leading-relaxed pt-2 border-t border-slate-100">
+          ※ 實際執行時間依伺服器系統時區為準。若同時指定「日」與「星期」，Crontab 預設採用 <strong>OR（聯集）</strong>邏輯。
+        </p>
+      </aside>
+    </div>
+
+    <!-- Crontab 基本說明區塊 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8 space-y-8">
+      <div class="border-b border-slate-200 pb-4">
+        <h2 class="text-lg font-bold text-slate-900">Crontab 基本說明與實務指南</h2>
+        <p class="text-sm text-slate-500 mt-1">Linux / Unix 系統排程工具標準 5 欄位語法速查表。</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- 5 個欄位範圍表 -->
+        <div>
+          <h3 class="text-sm font-semibold text-slate-900 mb-3">1. 欄位意義與合法範圍</h3>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5">順序</th>
+                  <th class="px-4 py-2.5">欄位名稱</th>
+                  <th class="px-4 py-2.5">合法範圍</th>
+                  <th class="px-4 py-2.5">備註</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-slate-400">1</td>
+                  <td class="px-4 py-2.5 font-medium">分鐘 (Minute)</td>
+                  <td class="px-4 py-2.5 font-mono">0 - 59</td>
+                  <td class="px-4 py-2.5 text-slate-500">每小時的第幾分鐘</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-slate-400">2</td>
+                  <td class="px-4 py-2.5 font-medium">小時 (Hour)</td>
+                  <td class="px-4 py-2.5 font-mono">0 - 23</td>
+                  <td class="px-4 py-2.5 text-slate-500">24 小時制（0 為午夜）</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-slate-400">3</td>
+                  <td class="px-4 py-2.5 font-medium">日期 (Day of Month)</td>
+                  <td class="px-4 py-2.5 font-mono">1 - 31</td>
+                  <td class="px-4 py-2.5 text-slate-500">每月的第幾天</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-slate-400">4</td>
+                  <td class="px-4 py-2.5 font-medium">月份 (Month)</td>
+                  <td class="px-4 py-2.5 font-mono">1 - 12</td>
+                  <td class="px-4 py-2.5 text-slate-500">1 代表一月，依此類推</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono text-slate-400">5</td>
+                  <td class="px-4 py-2.5 font-medium">星期 (Day of Week)</td>
+                  <td class="px-4 py-2.5 font-mono">0 - 7</td>
+                  <td class="px-4 py-2.5 text-slate-500">0 與 7 皆代表星期日</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 特殊符號說明 -->
+        <div>
+          <h3 class="text-sm font-semibold text-slate-900 mb-3">2. 常用特殊符號說明</h3>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5 w-16 text-center">符號</th>
+                  <th class="px-4 py-2.5">意義</th>
+                  <th class="px-4 py-2.5">範例</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="px-4 py-2.5 font-mono font-bold text-center text-emerald-600">*</td>
+                  <td class="px-4 py-2.5">任意值（每單位）</td>
+                  <td class="px-4 py-2.5 text-slate-500">小時填 <code class="font-mono text-slate-800">*</code> 代表每小時</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono font-bold text-center text-emerald-600">,</td>
+                  <td class="px-4 py-2.5">列舉多個不連續的值</td>
+                  <td class="px-4 py-2.5 text-slate-500">分鐘填 <code class="font-mono text-slate-800">0,15,30,45</code></td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono font-bold text-center text-emerald-600">-</td>
+                  <td class="px-4 py-2.5">指定連續的數值區間</td>
+                  <td class="px-4 py-2.5 text-slate-500">星期填 <code class="font-mono text-slate-800">1-5</code> 代表週一至週五</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-mono font-bold text-center text-emerald-600">/</td>
+                  <td class="px-4 py-2.5">設定間隔頻率（步進值）</td>
+                  <td class="px-4 py-2.5 text-slate-500">分鐘填 <code class="font-mono text-slate-800">*/5</code> 代表每 5 分鐘</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 實務注意事項 -->
+      <div>
+        <h3 class="text-sm font-semibold text-slate-900 mb-3">3. 實務維護注意事項</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <h4 class="text-sm font-semibold text-slate-800">避免排程過度集中於整點</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              若多個服務都在 <code class="font-mono bg-slate-200/70 px-1 rounded">0 0 * * *</code> 執行，容易導致 CPU、I/O 或資料庫瞬間尖峰負載。建議將非即時任務錯開至如 <code class="font-mono bg-slate-200/70 px-1 rounded">17 2 * * *</code> 等冷門分鐘執行。
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <h4 class="text-sm font-semibold text-slate-800">注意執行環境的 PATH 問題</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Cron 預設的環境變數極為精簡（通常只有 <code class="font-mono bg-slate-200/70 px-1 rounded">/usr/bin:/bin</code>）。指令與腳本內建議一律使用<strong>絕對路徑</strong>，或在 crontab 檔案開頭明確宣告 <code class="font-mono bg-slate-200/70 px-1 rounded">PATH=...</code>。
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <h4 class="text-sm font-semibold text-slate-800">將輸出導向 Log 檔案</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              建議在指令結尾加上 <code class="font-mono bg-slate-200/70 px-1 rounded">&gt;&gt; /var/log/task.log 2&gt;&amp;1</code>，將標準輸出與錯誤訊息一併記錄以利除錯；若無須保留輸出，則可導向 <code class="font-mono bg-slate-200/70 px-1 rounded">/dev/null 2&gt;&amp;1</code>。
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <h4 class="text-sm font-semibold text-slate-800">「日」與「星期」是 OR 邏輯</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              當「日」與「星期」兩個欄位<strong>都不是</strong> <code class="font-mono bg-slate-200/70 px-1 rounded">*</code> 時，只要符合其中一個條件就會觸發執行（例如 <code class="font-mono bg-slate-200/70 px-1 rounded">0 9 15 * 1</code> 會在每月 15 號<strong>或</strong>每個週一執行，而非「15 號且為週一」）。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 複製成功提示 Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-xl border border-slate-700 flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-200">
+    <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toastText">已複製到剪貼簿</span>
+  </div>
+
+  <script>
+    /**
+     * 欄位元資料定義
+     */
+    const FIELD_CONFIG = {
+      minute: { key: 'minute', label: '分', unit: '分鐘', min: 0, max: 59, defaultStep: 5 },
+      hour:   { key: 'hour',   label: '時', unit: '小時', min: 0, max: 23, defaultStep: 2 },
+      dom:    { key: 'dom',    label: '日', unit: '天',   min: 1, max: 31, defaultStep: 2 },
+      month:  { key: 'month',  label: '月', unit: '個月', min: 1, max: 12, defaultStep: 3 },
+      dow:    { key: 'dow',    label: '星期', unit: '天', min: 0, max: 6,  defaultStep: 2,
+                names: ['週日', '週一', '週二', '週三', '週四', '週五', '週六'] }
+    };
+
+    const FIELD_ORDER = ['minute', 'hour', 'dom', 'month', 'dow'];
+
+    /**
+     * 常用排程範例
+     */
+    const PRESETS = [
+      { label: '每分鐘', expr: '* * * * *' },
+      { label: '每 5 分鐘', expr: '*/5 * * * *' },
+      { label: '每 15 分鐘', expr: '*/15 * * * *' },
+      { label: '每小時整點', expr: '0 * * * *' },
+      { label: '每天凌晨 02:00 備份', expr: '0 2 * * *' },
+      { label: '每天 02:00 與 16:00', expr: '0 2,16 * * *' },
+      { label: '週一至週五 09:00', expr: '0 9 * * 1-5' },
+      { label: '每週一早上 09:00', expr: '0 9 * * 1' },
+      { label: '每月 1 號 00:00', expr: '0 0 1 * *' },
+      { label: '每季首日 03:00', expr: '0 3 1 1,4,7,10 *' }
+    ];
+
+    /**
+     * 應用程式狀態
+     */
+    let activeTab = 'minute';
+    let fieldState = {
+      minute: { mode: 'specific', step: 5,  start: 0, end: 30, selected: new Set([0]) },
+      hour:   { mode: 'specific', step: 2,  start: 9, end: 18, selected: new Set([2]) },
+      dom:    { mode: 'every',    step: 2,  start: 1, end: 15, selected: new Set([1]) },
+      month:  { mode: 'every',    step: 3,  start: 1, end: 6,  selected: new Set([1]) },
+      dow:    { mode: 'every',    step: 2,  start: 1, end: 5,  selected: new Set([1]) }
+    };
+
+    // DOM 參照
+    const cronInput = document.getElementById('cronExpressionInput');
+    const commandInput = document.getElementById('commandInput');
+    const fullCommandPreview = document.getElementById('fullCommandPreview');
+    const fieldEditor = document.getElementById('fieldEditor');
+    const presetsContainer = document.getElementById('presetsContainer');
+    const humanReadableEl = document.getElementById('humanReadable');
+    const nextRunsList = document.getElementById('nextRunsList');
+    const errorBanner = document.getElementById('errorBanner');
+    const errorText = document.getElementById('errorText');
+    const parseStatus = document.getElementById('parseStatus');
+    const toast = document.getElementById('toast');
+    const toastText = document.getElementById('toastText');
+
+    /**
+     * 將單一 Crontab 欄位字串解析為數值陣列（去重並排序）
+     * 支援：*、*/N、A-B、A-B/N、逗號多選，以及星期欄位的 7 自動轉為 0
+     */
+    function parseFieldValues(fieldStr, key) {
+      const cfg = FIELD_CONFIG[key];
+      if (!cfg) throw new Error('未知的欄位：' + key);
+      const raw = String(fieldStr || '').trim();
+      if (!raw) throw new Error('欄位「' + cfg.label + '」不可為空。');
+
+      const maxAllowed = key === 'dow' ? 7 : cfg.max;
+      const resultSet = new Set();
+      const tokens = raw.split(',');
+
+      for (const token of tokens) {
+        const part = token.trim();
+        if (!part) throw new Error('欄位「' + cfg.label + '」包含空白項目：' + raw);
+
+        const stepParts = part.split('/');
+        if (stepParts.length > 2) {
+          throw new Error('欄位「' + cfg.label + '」步進語法錯誤：' + part);
+        }
+
+        const rangePart = stepParts[0];
+        let step = 1;
+        if (stepParts.length === 2) {
+          if (!/^\d+$/.test(stepParts[1])) {
+            throw new Error('欄位「' + cfg.label + '」步進值必須為正整數：' + part);
+          }
+          step = parseInt(stepParts[1], 10);
+          if (step <= 0) {
+            throw new Error('欄位「' + cfg.label + '」步進值必須大於 0：' + part);
+          }
+        }
+
+        let start = cfg.min;
+        let end = maxAllowed;
+
+        if (rangePart === '*') {
+          start = cfg.min;
+          end = key === 'dow' ? 6 : cfg.max;
+        } else if (rangePart.includes('-')) {
+          const bounds = rangePart.split('-');
+          if (bounds.length !== 2 || !/^\d+$/.test(bounds[0]) || !/^\d+$/.test(bounds[1])) {
+            throw new Error('欄位「' + cfg.label + '」區間格式錯誤：' + part);
+          }
+          start = parseInt(bounds[0], 10);
+          end = parseInt(bounds[1], 10);
+          if (start < cfg.min || start > maxAllowed || end < cfg.min || end > maxAllowed) {
+            throw new Error('欄位「' + cfg.label + '」數值超出範圍 (' + cfg.min + '-' + maxAllowed + ')：' + part);
+          }
+          if (start > end) {
+            throw new Error('欄位「' + cfg.label + '」區間起始值不可大於結束值：' + part);
+          }
+        } else {
+          if (!/^\d+$/.test(rangePart)) {
+            throw new Error('欄位「' + cfg.label + '」包含無效字元：' + part);
+          }
+          const single = parseInt(rangePart, 10);
+          if (single < cfg.min || single > maxAllowed) {
+            throw new Error('欄位「' + cfg.label + '」數值超出範圍 (' + cfg.min + '-' + maxAllowed + ')：' + single);
+          }
+          start = single;
+          end = stepParts.length === 2 ? (key === 'dow' ? 6 : cfg.max) : single;
+        }
+
+        for (let v = start; v <= end; v += step) {
+          // 星期欄位 7 自動轉為 0（皆代表星期日）
+          const normalized = key === 'dow' && v === 7 ? 0 : v;
+          resultSet.add(normalized);
+        }
+      }
+
+      return Array.from(resultSet).sort((a, b) => a - b);
+    }
+
+    /**
+     * 驗證完整的 5 欄位 Crontab 表達式
+     */
+    function validateCronExpression(exprString) {
+      const cleaned = String(exprString || '').trim().replace(/\s+/g, ' ');
+      const parts = cleaned.split(' ');
+      if (parts.length !== 5) {
+        return {
+          valid: false,
+          parts: [],
+          error: 'Crontab 表達式必須包含 5 個欄位（分 時 日 月 星期），並以空白分隔。'
+        };
+      }
+      try {
+        FIELD_ORDER.forEach((key, idx) => parseFieldValues(parts[idx], key));
+        return { valid: true, parts, error: null };
+      } catch (err) {
+        return { valid: false, parts: [], error: err.message };
+      }
+    }
+
+    /**
+     * 將單一欄位表達式同步回 UI 狀態物件（雙向解析）
+     */
+    function syncExprToState(fieldStr, key) {
+      const cfg = FIELD_CONFIG[key];
+      const s = fieldState[key];
+      const raw = String(fieldStr || '').trim();
+
+      if (raw === '*') {
+        s.mode = 'every';
+      } else if (/^\*\/\d+$/.test(raw)) {
+        s.mode = 'step';
+        s.step = parseInt(raw.split('/')[1], 10);
+      } else if (/^\d+-\d+$/.test(raw)) {
+        const [a, b] = raw.split('-').map(n => parseInt(n, 10));
+        s.mode = 'range';
+        s.start = key === 'dow' && a === 7 ? 0 : a;
+        s.end = key === 'dow' && b === 7 ? 0 : b;
+      } else {
+        s.mode = 'specific';
+        const vals = parseFieldValues(raw, key);
+        s.selected = new Set(vals.length > 0 ? vals : [cfg.min]);
+      }
+    }
+
+    /**
+     * 將完整表達式反推並同步回 UI 介面
+     */
+    function parseExpressionToUI(exprString) {
+      const res = validateCronExpression(exprString);
+      if (!res.valid) return false;
+      FIELD_ORDER.forEach((key, idx) => syncExprToState(res.parts[idx], key));
+      renderFieldEditor();
+      return true;
+    }
+
+    /**
+     * 將 UI 狀態轉換回單一欄位表達式字串
+     */
+    function stateToFieldExpr(key) {
+      const cfg = FIELD_CONFIG[key];
+      const s = fieldState[key];
+
+      if (s.mode === 'every') return '*';
+      if (s.mode === 'step') {
+        const step = Math.max(1, parseInt(s.step, 10) || cfg.defaultStep);
+        return `*/${step}`;
+      }
+      if (s.mode === 'range') {
+        const a = Math.max(cfg.min, Math.min(cfg.max, parseInt(s.start, 10) || cfg.min));
+        const b = Math.max(a, Math.min(cfg.max, parseInt(s.end, 10) || cfg.max));
+        return `${a}-${b}`;
+      }
+      const arr = Array.from(s.selected).sort((a, b) => a - b);
+      if (arr.length === 0) return String(cfg.min);
+      return arr.join(',');
+    }
+
+    /**
+     * 格式化單一數值（星期欄位會轉為中文名稱）
+     */
+    function formatFieldToken(val, key) {
+      if (key === 'dow') return FIELD_CONFIG.dow.names[val === 7 ? 0 : val];
+      return String(val);
+    }
+
+    /**
+     * 將 5 欄位 Crontab 表達式翻譯為易讀的繁體中文語意
+     */
+    function describeCronInTraditionalChinese(parts) {
+      const [min, hour, dom, mon, dow] = parts;
+
+      if (min === '*' && hour === '*' && dom === '*' && mon === '*' && dow === '*') {
+        return '每分鐘執行一次';
+      }
+
+      const pieces = [];
+
+      // 月份說明
+      if (mon !== '*') {
+        if (/^\*\/\d+$/.test(mon)) {
+          pieces.push(`每隔 ${mon.split('/')[1]} 個月`);
+        } else {
+          const vals = parseFieldValues(mon, 'month');
+          pieces.push(`在 ${vals.join('、')} 月`);
+        }
+      }
+
+      // 日期與星期說明（同時指定時採 OR 邏輯）
+      const hasDom = dom !== '*';
+      const hasDow = dow !== '*';
+      if (hasDom && hasDow) {
+        const domDesc = /^\*\/\d+$/.test(dom)
+          ? `每隔 ${dom.split('/')[1]} 天`
+          : `每月 ${parseFieldValues(dom, 'dom').join('、')} 號`;
+        const dowDesc = /^\*\/\d+$/.test(dow)
+          ? `每隔 ${dow.split('/')[1]} 天（星期）`
+          : `每${parseFieldValues(dow, 'dow').map(v => formatFieldToken(v, 'dow')).join('、')}`;
+        pieces.push(`當「${domDesc}」或「${dowDesc}」時`);
+      } else if (hasDom) {
+        if (/^\*\/\d+$/.test(dom)) {
+          pieces.push(`每隔 ${dom.split('/')[1]} 天`);
+        } else {
+          pieces.push(`每月 ${parseFieldValues(dom, 'dom').join('、')} 號`);
+        }
+      } else if (hasDow) {
+        if (/^\*\/\d+$/.test(dow)) {
+          pieces.push(`每隔 ${dow.split('/')[1]} 天`);
+        } else if (dow === '1-5') {
+          pieces.push('週一至週五');
+        } else {
+          const dowNames = parseFieldValues(dow, 'dow').map(v => formatFieldToken(v, 'dow'));
+          pieces.push(`每${dowNames.join('、')}`);
+        }
+      } else if (mon === '*') {
+        pieces.push('每天');
+      }
+
+      // 小時與分鐘說明
+      if (hour === '*' && min === '*') {
+        pieces.push('每分鐘');
+      } else if (hour === '*' && /^\*\/\d+$/.test(min)) {
+        pieces.push(`每 ${min.split('/')[1]} 分鐘`);
+      } else if (hour === '*' && /^\d+$/.test(min)) {
+        pieces.push(`每小時的第 ${min.padStart(2, '0')} 分`);
+      } else if (/^\*\/\d+$/.test(hour) && /^\d+$/.test(min)) {
+        pieces.push(`每 ${hour.split('/')[1]} 小時的第 ${min.padStart(2, '0')} 分`);
+      } else if (/^\d+$/.test(min) && !hour.includes('*') && !hour.includes('/')) {
+        const hours = parseFieldValues(hour, 'hour');
+        const times = hours.map(h => `${String(h).padStart(2, '0')}:${min.padStart(2, '0')}`);
+        pieces.push(times.join(' 與 '));
+      } else {
+        const hText = hour === '*' ? '每小時' : (
+          /^\*\/\d+$/.test(hour) ? `每 ${hour.split('/')[1]} 小時` : `${parseFieldValues(hour, 'hour').map(h => String(h).padStart(2, '0')).join('、')} 時`
+        );
+        const mText = min === '*' ? '每分鐘' : (
+          /^\*\/\d+$/.test(min) ? `每 ${min.split('/')[1]} 分鐘` : `第 ${parseFieldValues(min, 'minute').map(m => String(m).padStart(2, '0')).join('、')} 分`
+        );
+        pieces.push(`${hText} ${mText}`);
+      }
+
+      return `${pieces.join(' ')} 執行`;
+    }
+
+    // 保留相容別名
+    function describeCron(parts) {
+      return describeCronInTraditionalChinese(parts);
+    }
+
+    /**
+     * 計算未來 N 次符合條件的執行時間（正確處理日與星期的 OR 邏輯）
+     */
+    function getNextRuns(parts, count = 5) {
+      const [minStr, hourStr, domStr, monStr, dowStr] = parts;
+      const mins = new Set(parseFieldValues(minStr, 'minute'));
+      const hours = new Set(parseFieldValues(hourStr, 'hour'));
+      const doms = new Set(parseFieldValues(domStr, 'dom'));
+      const mons = new Set(parseFieldValues(monStr, 'month'));
+      const dows = new Set(parseFieldValues(dowStr, 'dow'));
+
+      const domIsAny = domStr === '*';
+      const dowIsAny = dowStr === '*';
+
+      const results = [];
+      const cursor = new Date();
+      cursor.setSeconds(0, 0);
+      cursor.setMinutes(cursor.getMinutes() + 1);
+
+      const maxLimit = new Date(cursor.getTime());
+      maxLimit.setFullYear(maxLimit.getFullYear() + 4);
+
+      while (results.length < count && cursor <= maxLimit) {
+        const monthVal = cursor.getMonth() + 1;
+        if (!mons.has(monthVal)) {
+          cursor.setMonth(cursor.getMonth() + 1, 1);
+          cursor.setHours(0, 0, 0, 0);
+          continue;
+        }
+
+        const domMatch = doms.has(cursor.getDate());
+        const dowMatch = dows.has(cursor.getDay());
+        let dayMatches = false;
+
+        if (domIsAny && dowIsAny) {
+          dayMatches = true;
+        } else if (domIsAny) {
+          dayMatches = dowMatch;
+        } else if (dowIsAny) {
+          dayMatches = domMatch;
+        } else {
+          // 日與星期皆非 * 時，Crontab 預設採用 OR（聯集）邏輯
+          dayMatches = domMatch || dowMatch;
+        }
+
+        if (!dayMatches) {
+          cursor.setDate(cursor.getDate() + 1);
+          cursor.setHours(0, 0, 0, 0);
+          continue;
+        }
+
+        if (!hours.has(cursor.getHours())) {
+          cursor.setHours(cursor.getHours() + 1, 0, 0, 0);
+          continue;
+        }
+
+        if (!mins.has(cursor.getMinutes())) {
+          cursor.setMinutes(cursor.getMinutes() + 1, 0, 0);
+          continue;
+        }
+
+        results.push(new Date(cursor.getTime()));
+        cursor.setMinutes(cursor.getMinutes() + 1, 0, 0);
+      }
+
+      return results;
+    }
+
+    // 保留相容別名
+    function calculateNextRuns(parts, count = 5) {
+      return getNextRuns(parts, count);
+    }
+
+    /**
+     * 格式化 Date 物件為顯示用的日期、星期、時間字串
+     */
+    function formatDateTime(dt) {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      const hh = String(dt.getHours()).padStart(2, '0');
+      const mm = String(dt.getMinutes()).padStart(2, '0');
+      const dow = FIELD_CONFIG.dow.names[dt.getDay()];
+      return {
+        date: `${y}-${m}-${d}`,
+        dow,
+        time: `${hh}:${mm}`
+      };
+    }
+
+    /**
+     * 更新「完整指令」終端機預覽框
+     */
+    function updateFullCommandPreview() {
+      const expr = cronInput.value.trim().replace(/\s+/g, ' ');
+      const cmd = commandInput.value.trim();
+      fullCommandPreview.textContent = cmd ? `${expr} ${cmd}` : expr;
+    }
+
+    // 保留相容別名
+    function syncCommandPreview() {
+      updateFullCommandPreview();
+    }
+
+    /**
+     * 顯示錯誤狀態或正常狀態，並更新語意與未來 5 次執行時間
+     */
+    function evaluateAndRender(exprString, syncUI = false) {
+      syncCommandPreview();
+      const validation = validateCronExpression(exprString);
+
+      if (!validation.valid) {
+        showError(validation.error);
+        return;
+      }
+
+      const parts = validation.parts;
+
+      try {
+        // 同步欄位微提示
+        document.getElementById('previewMin').textContent = parts[0];
+        document.getElementById('previewHour').textContent = parts[1];
+        document.getElementById('previewDom').textContent = parts[2];
+        document.getElementById('previewMon').textContent = parts[3];
+        document.getElementById('previewDow').textContent = parts[4];
+
+        // 同步分頁籤小字
+        FIELD_ORDER.forEach((key, idx) => {
+          const el = document.querySelector(`[data-tab-val="${key}"]`);
+          if (el) el.textContent = parts[idx];
+        });
+
+        if (syncUI) {
+          parseExpressionToUI(parts.join(' '));
+        }
+
+        // 隱藏錯誤
+        errorBanner.classList.add('hidden');
+        parseStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span>格式正確`;
+        parseStatus.className = 'text-xs font-medium flex items-center gap-1.5 text-emerald-400';
+
+        // 更新語意說明
+        humanReadableEl.textContent = describeCronInTraditionalChinese(parts);
+
+        // 更新未來 5 次執行時間
+        const runs = getNextRuns(parts, 5);
+        if (runs.length === 0) {
+          nextRunsList.innerHTML = `
+            <li class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-700">
+              在未來 4 年內找不到符合條件的執行時間（例如：設定了 2 月 30 日）。
+            </li>`;
+        } else {
+          nextRunsList.innerHTML = runs.map((dt, i) => {
+            const f = formatDateTime(dt);
+            return `
+              <li class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 text-[11px] font-bold flex items-center justify-center">${i + 1}</span>
+                  <span class="font-mono text-sm font-medium text-slate-800">${f.date}</span>
+                  <span class="text-xs text-slate-500">${f.dow}</span>
+                </div>
+                <span class="font-mono text-sm font-semibold text-emerald-700">${f.time}</span>
+              </li>`;
+          }).join('');
+        }
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    function showError(msg) {
+      errorText.textContent = msg;
+      errorBanner.classList.remove('hidden');
+      parseStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span>格式錯誤`;
+      parseStatus.className = 'text-xs font-medium flex items-center gap-1.5 text-rose-400';
+      humanReadableEl.textContent = '請修正上方的表達式格式。';
+      nextRunsList.innerHTML = `
+        <li class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-400 text-center">
+          待表達式格式正確後顯示
+        </li>`;
+    }
+
+    /**
+     * 從 UI 狀態組合表達式並更新輸入框
+     */
+    function pushStateToExpr() {
+      const expr = FIELD_ORDER.map(key => stateToFieldExpr(key)).join(' ');
+      cronInput.value = expr;
+      evaluateAndRender(expr, false);
+    }
+
+    /**
+     * 渲染常用範例按鈕
+     */
+    function renderPresets() {
+      presetsContainer.innerHTML = PRESETS.map(p => `
+        <button
+          type="button"
+          data-preset="${p.expr}"
+          class="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-slate-200 hover:border-emerald-300 text-xs font-medium transition cursor-pointer flex items-center gap-1.5"
+        >
+          <span>${p.label}</span>
+          <code class="font-mono text-[10px] text-slate-400">${p.expr}</code>
+        </button>
+      `).join('');
+
+      presetsContainer.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const expr = btn.dataset.preset;
+          cronInput.value = expr;
+          evaluateAndRender(expr, true);
+          showToast(`已套用「${btn.querySelector('span').textContent}」`);
+        });
+      });
+    }
+
+    /**
+     * 渲染分頁籤啟用樣式
+     */
+    function updateTabStyles() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === activeTab;
+        if (isActive) {
+          btn.classList.add('border-emerald-500', 'text-emerald-700', 'bg-white');
+          btn.classList.remove('border-transparent', 'text-slate-500', 'hover:text-slate-800');
+        } else {
+          btn.classList.remove('border-emerald-500', 'text-emerald-700', 'bg-white');
+          btn.classList.add('border-transparent', 'text-slate-500', 'hover:text-slate-800');
+        }
+      });
+    }
+
+    /**
+     * 渲染當前欄位的互動式編輯器
+     */
+    function renderFieldEditor() {
+      updateTabStyles();
+      const key = activeTab;
+      const cfg = FIELD_CONFIG[key];
+      const s = fieldState[key];
+
+      const modeOptionClass = active => active
+        ? 'border-emerald-500 bg-emerald-50/40 ring-1 ring-emerald-500'
+        : 'border-slate-200 hover:border-slate-300 bg-white';
+
+      // 生成多選數值按鈕群
+      const gridCols = key === 'dow' ? 'grid-cols-4 sm:grid-cols-7' : (key === 'month' ? 'grid-cols-4 sm:grid-cols-6' : 'grid-cols-6 sm:grid-cols-10');
+      let specificButtonsHtml = '';
+      for (let v = cfg.min; v <= cfg.max; v++) {
+        const isSelected = s.selected.has(v);
+        const label = cfg.names ? cfg.names[v] : String(v).padStart(2, '0');
+        specificButtonsHtml += `
+          <button
+            type="button"
+            data-val="${v}"
+            class="val-btn py-2 px-1 rounded-lg font-mono text-xs font-semibold border transition cursor-pointer ${
+              isSelected
+                ? 'bg-slate-900 text-emerald-400 border-slate-900 shadow-sm'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
+            }"
+          >${label}</button>`;
+      }
+
+      fieldEditor.innerHTML = `
+        <!-- 選項 1: 每單位 (*) -->
+        <label class="flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition ${modeOptionClass(s.mode === 'every')}">
+          <input type="radio" name="cronMode" value="every" ${s.mode === 'every' ? 'checked' : ''} class="mt-0.5 accent-emerald-600" />
+          <div class="flex-1">
+            <div class="text-sm font-semibold text-slate-900">每${cfg.label} <code class="font-mono text-xs text-slate-500 ml-1">(*)</code></div>
+            <p class="text-xs text-slate-500 mt-0.5">不限制此欄位，每個${cfg.unit}都會觸發。</p>
+          </div>
+        </label>
+
+        <!-- 選項 2: 每隔 N (*/N) -->
+        <label class="flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition ${modeOptionClass(s.mode === 'step')}">
+          <input type="radio" name="cronMode" value="step" ${s.mode === 'step' ? 'checked' : ''} class="mt-0.5 accent-emerald-600" />
+          <div class="flex-1 space-y-2">
+            <div class="text-sm font-semibold text-slate-900">每隔 N ${cfg.unit} <code class="font-mono text-xs text-slate-500 ml-1">(*/N)</code></div>
+            <div class="flex items-center gap-2 text-sm text-slate-700">
+              <span>每隔</span>
+              <input
+                id="stepInput"
+                type="number"
+                min="1"
+                max="${cfg.max}"
+                value="${s.step}"
+                class="w-20 px-2.5 py-1 rounded-lg border border-slate-300 font-mono text-sm text-center focus:outline-none focus:border-emerald-500"
+              />
+              <span>${cfg.unit}執行一次</span>
+            </div>
+          </div>
+        </label>
+
+        <!-- 選項 3: 區間 (A-B) -->
+        <label class="flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition ${modeOptionClass(s.mode === 'range')}">
+          <input type="radio" name="cronMode" value="range" ${s.mode === 'range' ? 'checked' : ''} class="mt-0.5 accent-emerald-600" />
+          <div class="flex-1 space-y-2">
+            <div class="text-sm font-semibold text-slate-900">指定連續區間 <code class="font-mono text-xs text-slate-500 ml-1">(A-B)</code></div>
+            <div class="flex flex-wrap items-center gap-2 text-sm text-slate-700">
+              <span>從</span>
+              <input
+                id="rangeStartInput"
+                type="number"
+                min="${cfg.min}"
+                max="${cfg.max}"
+                value="${s.start}"
+                class="w-20 px-2.5 py-1 rounded-lg border border-slate-300 font-mono text-sm text-center focus:outline-none focus:border-emerald-500"
+              />
+              <span>到</span>
+              <input
+                id="rangeEndInput"
+                type="number"
+                min="${cfg.min}"
+                max="${cfg.max}"
+                value="${s.end}"
+                class="w-20 px-2.5 py-1 rounded-lg border border-slate-300 font-mono text-sm text-center focus:outline-none focus:border-emerald-500"
+              />
+              <span class="text-xs text-slate-400">（範圍 ${cfg.min}-${cfg.max}）</span>
+            </div>
+          </div>
+        </label>
+
+        <!-- 選項 4: 特定數值/多選 (1,3,5) -->
+        <div class="p-4 rounded-xl border transition ${modeOptionClass(s.mode === 'specific')}">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input type="radio" name="cronMode" value="specific" ${s.mode === 'specific' ? 'checked' : ''} class="mt-0.5 accent-emerald-600" />
+            <div class="flex-1 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-sm font-semibold text-slate-900">指定特定數值／多選 <code class="font-mono text-xs text-slate-500 ml-1">(1,3,5)</code></div>
+              <div class="flex gap-2">
+                <button type="button" id="selectAllBtn" class="text-xs text-slate-500 hover:text-emerald-600 cursor-pointer">全選</button>
+                <span class="text-slate-300">|</span>
+                <button type="button" id="clearAllBtn" class="text-xs text-slate-500 hover:text-rose-600 cursor-pointer">清除</button>
+              </div>
+            </div>
+          </label>
+          <div class="mt-3 pl-0 sm:pl-6 grid ${gridCols} gap-1.5 max-h-60 overflow-y-auto pr-1">
+            ${specificButtonsHtml}
+          </div>
+        </div>
+      `;
+
+      // 綁定 Radio 切換事件
+      fieldEditor.querySelectorAll('input[name="cronMode"]').forEach(radio => {
+        radio.addEventListener('change', e => {
+          s.mode = e.target.value;
+          pushStateToExpr();
+          renderFieldEditor();
+        });
+      });
+
+      // 綁定步進值輸入
+      const stepInput = document.getElementById('stepInput');
+      stepInput.addEventListener('focus', () => {
+        if (s.mode !== 'step') { s.mode = 'step'; renderFieldEditor(); document.getElementById('stepInput').focus(); }
+      });
+      stepInput.addEventListener('input', e => {
+        s.step = e.target.value;
+        s.mode = 'step';
+        pushStateToExpr();
+      });
+
+      // 綁定區間輸入
+      const rangeStart = document.getElementById('rangeStartInput');
+      const rangeEnd = document.getElementById('rangeEndInput');
+      [rangeStart, rangeEnd].forEach(el => {
+        el.addEventListener('input', () => {
+          s.start = rangeStart.value;
+          s.end = rangeEnd.value;
+          s.mode = 'range';
+          pushStateToExpr();
+        });
+      });
+
+      // 綁定多選按鈕點擊
+      fieldEditor.querySelectorAll('.val-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = parseInt(btn.dataset.val, 10);
+          s.mode = 'specific';
+          if (s.selected.has(val)) {
+            if (s.selected.size > 1) s.selected.delete(val);
+          } else {
+            s.selected.add(val);
+          }
+          pushStateToExpr();
+          renderFieldEditor();
+        });
+      });
+
+      // 全選 / 清除
+      document.getElementById('selectAllBtn').addEventListener('click', () => {
+        s.mode = 'specific';
+        s.selected = new Set();
+        for (let v = cfg.min; v <= cfg.max; v++) s.selected.add(v);
+        pushStateToExpr();
+        renderFieldEditor();
+      });
+      document.getElementById('clearAllBtn').addEventListener('click', () => {
+        s.mode = 'specific';
+        s.selected = new Set([cfg.min]);
+        pushStateToExpr();
+        renderFieldEditor();
+      });
+    }
+
+    /**
+     * 複製文字至剪貼簿（相容 iFrame 環境）
+     */
+    function copyToClipboard(text, message) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(message);
+      } catch (err) {
+        showToast('複製失敗，請手動選取複製');
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastText.textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2200);
+    }
+
+    // 綁定分頁籤切換
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        renderFieldEditor();
+      });
+    });
+
+    // 綁定表達式輸入框雙向解析
+    cronInput.addEventListener('input', e => {
+      evaluateAndRender(e.target.value, true);
+    });
+
+    // 綁定執行指令輸入框，即時更新完整指令預覽
+    commandInput.addEventListener('input', () => {
+      updateFullCommandPreview();
+    });
+
+    // 綁定複製按鈕
+    document.getElementById('copyExprBtn').addEventListener('click', () => {
+      copyToClipboard(cronInput.value.trim(), '已複製 Crontab 表達式');
+    });
+
+    document.getElementById('copyFullBtn').addEventListener('click', () => {
+      const full = `${cronInput.value.trim()} ${commandInput.value.trim()}`.trim();
+      copyToClipboard(full, '已複製完整排程指令');
+    });
+
+    // 初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPresets();
+      renderFieldEditor();
+      evaluateAndRender(cronInput.value, false);
+    });
+  </script>
+</body>
+</html>
