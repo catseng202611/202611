@@ -79,6 +79,9 @@ SELECT CONNECTION_ID();
 -- 查看可見的資料庫
 SHOW DATABASES;
 
+-- 進入 school_lab 資料庫
+USE school_lab;
+
 -- 查看可見的資料表
 SHOW TABLES;
 
