@@ -15,6 +15,10 @@ $cid = $_GET["cid"] ?? "1";
 
 // 刻意保留 SQL Injection 漏洞（直接組字串）
 $sql = "SELECT cid, cname FROM courses WHERE cid = " . $cid . ";";
+// SELECT cid, cname FROM courses WHERE cid = 1 
+// union
+// select -1, {courses > json > xml > '@@@@'} 
+// order by 1 asc;-- 
 
 ?>
 <!DOCTYPE html>
