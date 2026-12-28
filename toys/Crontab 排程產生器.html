@@ -405,10 +405,8 @@
     const toast = document.getElementById('toast');
     const toastText = document.getElementById('toastText');
 
-    /**
-     * 將單一 Crontab 欄位字串解析為數值陣列（去重並排序）
-     * 支援：*、*/N、A-B、A-B/N、逗號多選，以及星期欄位的 7 自動轉為 0
-     */
+    // 將單一 Crontab 欄位字串解析為數值陣列（去重並排序）
+    // 支援：*、*/N、A-B、A-B/N、逗號多選，以及星期欄位的 7 自動轉為 0
     function parseFieldValues(fieldStr, key) {
       const cfg = FIELD_CONFIG[key];
       if (!cfg) throw new Error('未知的欄位：' + key);
