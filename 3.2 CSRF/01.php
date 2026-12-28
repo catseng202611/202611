@@ -1,19 +1,12 @@
 <?php
-
-session_set_cookie_params([
-    'secure'   => true,
-    'httponly' => true,
-    'samesite' => 'Lax'
-]);
-
 session_start();
 
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    // if (!session_regenerate_id(true)) {
-    //     http_response_code(500);
-    //     exit("SessionID 換發失敗");
-    // }
+    if (!session_regenerate_id(true)) {
+        http_response_code(500);
+        exit("SessionID 換發失敗");
+    }
 } else {
     if (empty($_SESSION["userid"])) {
         $_SESSION["userid"] = "student " . date("Y-m-d H:i:s");
@@ -29,9 +22,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 <p>使用者：<?= $_SESSION["userid"] ?></p>
 <p>權限：<?= $_SESSION["role"] ?></p>
-
-
-
 
 <form method="post">
     <button type="submit">換發 SessionID</button>
