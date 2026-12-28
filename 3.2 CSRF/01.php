@@ -1,4 +1,11 @@
 <?php
+
+session_set_cookie_params([
+    'secure'   => true,
+    'httponly' => true,
+    'samesite' => 'Lax'
+]);
+
 session_start();
 
 
@@ -22,6 +29,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 <p>使用者：<?= $_SESSION["userid"] ?></p>
 <p>權限：<?= $_SESSION["role"] ?></p>
+
+
+<script>
+    alert(document.cookie);
+    </script>
 
 <form method="post">
     <button type="submit">換發 SessionID</button>
