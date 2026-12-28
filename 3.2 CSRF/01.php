@@ -1,10 +1,28 @@
 <?php
-
 session_start();
 
-setcookie("username", "student");
-setcookie("userschool", "陽明交大");
-//print_r($_COOKIE);
-echo "Cookie: " . $_COOKIE["username"] . "<br>";
-echo "Cookie: " . $_COOKIE["userschool"] . "<br>";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    if (!session_regenerate_id(true)) {
+        http_response_code(500);
+        exit("SessionID 換發失敗");
+    }
+} else {
+    if (empty($_SESSION["userid"])) {
+        $_SESSION["userid"] = "student " . date("Y-m-d H:i:s");
+    }
+
+    if (empty($_SESSION["role"])) {
+        $_SESSION["role"] = "member " . date("Y-m-d H:i:s");
+    }
+}
 ?>
+
+<h2>SessionID 換發實驗 : <?= session_id() ?></h2>
+
+<p>使用者：<?= $_SESSION["userid"] ?></p>
+<p>權限：<?= $_SESSION["role"] ?></p>
+
+<form method="post">
+    <button type="submit">換發 SessionID</button>
+</form>
