@@ -17,7 +17,7 @@ echo "搜尋關鍵字：" . $keyword;
 
 ```
 
-`fix.php`
+`reflected_fix.php`
 
 ``` php
 echo htmlspecialchars($keyword, ENT_QUOTES, "UTF-8");
@@ -50,7 +50,7 @@ if (file_exists("messages.txt")) {
 ?>
 ```
 
-`fix.php`
+`stored_fix.php`
 
 ``` php
 echo "<p>" . htmlspecialchars($message, ENT_QUOTES, "UTF-8") . "</p>";
@@ -72,7 +72,7 @@ echo "<p>" . htmlspecialchars($message, ENT_QUOTES, "UTF-8") . "</p>";
 </script>
 ```
 
-`fix.php`
+`dom_fix.php`
 
 ``` php
 document.getElementById("result").textContent = keyword;
