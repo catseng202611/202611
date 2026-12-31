@@ -40,6 +40,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 ![alt text](image-1.png)
 
+![alt text](image-3.png)
+
 Cookie 與表單欄位都帶有相同的隨機值，但簽章額外綁定目前的 session ID，避免攻擊者只修改 cookie 就能偽造 token。
 
 ```php
