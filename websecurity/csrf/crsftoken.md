@@ -155,3 +155,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
     <button type="submit">更新資料</button>
 </form>
 ```
+
+4. 同源驗證
+
+## 優先順序
+
+- Origin 存在 精確比對白名單
+- Origin 不存在	取得 Referer 的 Origin 再比對
+- 兩者皆不存在 拒絕請求（403）
+- Origin 為 null 拒絕請求（403）
+
+``` php
+$allowedOrigins = [
+    'https://teacher.tku.edu.tw',
+    'https://teacherapi.tku.edu.tw'
+];
+
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+
+if ($origin === '') {
+    $referer = $_SERVER['HTTP_REFERER'] ?? '';
+    $url = parse_url($referer);
+
+    if (isset($url['scheme'], $url['host'])) {
+        $origin = $url['scheme'] . '://' . $url['host'];
+
+        if (isset($url['port'])) {
+            $origin .= ':' . $url['port'];
+        }
+    }
+}
+
+if (!in_array($origin, $allowedOrigins, true)) {
+    http_response_code(403);
+    exit('Forbidden');
+}
+```
