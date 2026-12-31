@@ -28,24 +28,15 @@ echo htmlspecialchars($keyword, ENT_QUOTES, "UTF-8");
 `stored.php`
 
 ```php
-<form method="post">
-    <textarea name="message"></textarea>
-    <button type="submit">留言</button>
-</form>
-
 <?php
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    file_put_contents(
-        "messages.txt",
-        $_POST["message"] . PHP_EOL,
-        FILE_APPEND
-    );
-}
+$messages = [
+    "大家好",
+    "今天學習 XSS",
+    '<img src="1" onerror="alert(\'XSS\')">'
+];
 
-if (file_exists("messages.txt")) {
-    foreach (file("messages.txt") as $message) {
-        echo "<p>" . $message . "</p>";
-    }
+foreach ($messages as $message) {
+    echo "<p>" . $message . "</p>";
 }
 ?>
 ```
@@ -53,7 +44,9 @@ if (file_exists("messages.txt")) {
 `stored_fix.php`
 
 ``` php
-echo "<p>" . htmlspecialchars($message, ENT_QUOTES, "UTF-8") . "</p>";
+foreach ($messages as $message) {
+    echo "<p>" . htmlspecialchars($message, ENT_QUOTES, "UTF-8") . "</p>";
+}
 ```
 
 3. DOM-based XSS（DOM 型）
