@@ -58,10 +58,10 @@ git init
 未套版前使用 Pure HTML；套版只使用 Bootstrap 5，必要自訂 CSS 使用 aicus.css，class 使用 aicus- 前綴。
 GET 不得改變資料或登入狀態。依輸出情境編碼；DOM 優先使用 textContent。
 動態 URL 僅允許合法 HTTP、HTTPS 或單一 / 開頭的站內路徑；拒絕偽協定、//、反斜線、控制字元及 .、.. 路徑區段（含編碼變體）。此限制針對不可信動態輸入，不限制開發者固定的靜態資源路徑。
-CSRF 預設使用 Synchronizer Token；Cookie 適當設定 HttpOnly、SameSite、Secure（HTTPS）。必要 inline JavaScript 使用每次回應的 CSP Nonce。
+CSRF 預設使用 Synchronizer Token；STEP 06 暫不設定 Cookie 屬性，於 STEP 10.1 透過 cookie 開關及 cookie_fix.php 補上 HttpOnly、SameSite=Lax、Secure（HTTPS）。必要 inline JavaScript 使用每次回應的 CSP Nonce。
 除明確指定的隔離教學情境外，遵守安全開發規範。
 
-採用 TODO 開發模式：每次一個 TODO，原則上一次修改一個檔案。多檔案修改須先說明原因、檔案清單、各檔目的、影響與驗證方式，取得明確同意後才執行。已核准範圍不必逐檔確認，擴大範圍須重新確認。完成後提供必要 Diff、實際測試結果；未測試須明確標示。經確認後才能進入下一個 TODO。
+以本教材各 STEP 作為操作腳本，每次僅執行學生貼上的當前步驟，不另建 TODO.md 或其他待辦文件。單一檔案修改直接執行；若需一次修改多個檔案，先說明原因、檔案清單、各檔目的、影響與驗證方式，取得明確同意後才執行。已核准範圍不必逐檔確認，擴大範圍須重新確認。完成後提供必要 Diff 與執行情況，未驗證明確標示。除非學生要求，不撰寫測試程式。不要自行進入下一個 STEP。
 
 目前僅建立 AGENTS.md，不建立其他檔案。
 ```
@@ -74,7 +74,7 @@ git commit -m "Add development guidelines"
 
 若 Git 要求身分設定，使用自己的姓名及適當的 Git 電郵設定本專案的 `user.name`、`user.email`。
 
-## STEP 03｜需求分析與 TODO
+## STEP 03｜需求分析
 
 提示詞：
 
@@ -87,7 +87,7 @@ SQLite 包含 users（id、username、display_name、created_at）與 comments�
 使用 config/security.php 集中管理各項防禦開關；各模組獨立，修復版本使用 _fix.php。
 使用 .dev.env、.env、.env.example 與 .gitignore，SQLite 路徑由 SQLITE_DB_PATH 提供。public/ 為唯一 Web Document Root。
 先建立安全功能基準，再進行各項隔離教學與修復驗證。第二階段才擴充帳密登入及 SQLi，不提前實作。
-先提出目錄結構、資料庫設計、TODO 清單與驗收方式；經確認後僅建立 TODO.md。
+本步驟僅在回覆中說明目錄結構、資料庫設計與驗收方式，不建立或修改檔案，不產生 TODO.md。後續依教材各 STEP 逐步執行；需要一次修改多個檔案時，才先列出修改說明，取得我同意後執行。
 ```
 
 建議結構（依實際核准的設計調整）：
@@ -95,7 +95,6 @@ SQLite 包含 users（id、username、display_name、created_at）與 comments�
 ```text
 guestbook/
   AGENTS.md
-  TODO.md
   .gitignore
   .dev.env
   .env
@@ -108,7 +107,7 @@ guestbook/
 
 ## STEP 04｜環境變數與 Git 排除
 
-先確認下列檔案尚未存在；若已存在，先檢查內容，不要直接覆寫。依 TODO 規範確認本步驟的多檔案修改。
+先確認下列檔案尚未存在；若已存在，先檢查內容，不要直接覆寫。本步驟會建立多個檔案，先請 AI 列出修改說明，取得同意後再執行下列指令。
 
 ```bash
 cat > .gitignore <<'GITIGNORE'
@@ -142,7 +141,7 @@ git check-ignore .dev.env .env
 提示詞：
 
 ```text
-依 TODO 完成 SQLite3 共用連線設定。使用 getenv('SQLITE_DB_PATH')，缺失或無效時停止，不硬編碼、不使用備援路徑。每次連線啟用 PRAGMA foreign_keys = ON。資料庫與環境設定均位於 public/ 外。錯誤不向瀏覽器透露敏感路徑。先說明修改範圍。
+依本步驟 完成 SQLite3 共用連線設定。使用 getenv('SQLITE_DB_PATH')，缺失或無效時停止，不硬編碼、不使用備援路徑。每次連線啟用 PRAGMA foreign_keys = ON。資料庫與環境設定均位於 public/ 外。錯誤不向瀏覽器透露敏感路徑。先說明修改範圍。
 ```
 
 ## STEP 05｜初始化 SQLite
@@ -150,7 +149,7 @@ git check-ignore .dev.env .env
 提示詞：
 
 ```text
-依 TODO 建立 database/init.sql，包含 users、comments、PK、FK、必要索引與 student 初始資料。初始化可重複執行且不刪除既有資料。提供驗證方式。本階段不建立密碼欄位。
+依本步驟 建立 database/init.sql，包含 users、comments、PK、FK、必要索引與 student 初始資料。初始化可重複執行且不刪除既有資料。提供驗證方式。本階段不建立密碼欄位。
 ```
 
 ```bash
@@ -168,61 +167,21 @@ sqlite3 "$SQLITE_DB_PATH" 'SELECT * FROM users;'
 提示詞：
 
 ```text
-依 TODO 建立 Pure HTML 登入頁，僅有以 student 身分登入的按鈕。POST 後由伺服器查詢固定 student，建立 Session 並換發 SessionID。登出使用 POST，清除登入狀態及 Session Cookie。未登入不得存取留言板或新增留言。登入及登出也須有適當的 CSRF 防護，不受留言 CSRF 教學開關影響。Cookie 使用 HttpOnly、SameSite=Lax；Secure 依 HTTPS 設定。本階段不加入帳密欄位。先說明修改範圍。
+依本步驟 建立 Pure HTML 登入頁，僅有以 student 身分登入的按鈕。POST 後由伺服器查詢固定 student，建立 Session 並換發 SessionID。登出使用 POST，清除登入狀態及 Session Cookie。未登入不得存取留言板或新增留言。登入及登出也須有適當的 CSRF 防護，不受留言 CSRF 教學開關影響。本階段不加入帳密欄位，暫不設定 Cookie 的 HttpOnly、SameSite、Secure 屬性。若需一次修改多個檔案，先列出修改說明，取得我同意後執行。
 ```
 
 ```bash
 php -S localhost:8000 -t public
 ```
 
-開啟 http://localhost:8000 。以 F12 Network、Application 觀察 POST、SessionID 換發、Cookie 屬性及登出。HTTP 本機實習不強制 Secure；正式 HTTPS 必須啟用。
-
-### 6.1 Session Cookie：HttpOnly、Secure、SameSite=Lax
-
-在共用 Session 初始化檔（例如 `modules/session.php`）加入以下設定，各頁以 `require_once` 載入。必須在任何輸出及 `session_start()` 之前設定，適用 PHP 7.3 以上：
-
-```php
-<?php
-// 正式 HTTPS 固定為 true；僅本機 HTTP 隔離實習改為 false。
-$cookieSecure = true;
-
-ini_set('session.use_strict_mode', '1');
-ini_set('session.use_only_cookies', '1');
-session_set_cookie_params([
-    'lifetime' => 0,
-    'path'     => '/',
-    'domain'   => '', // 不設定 Domain，限制為目前主機。
-    'secure'   => $cookieSecure,
-    'httponly' => true,
-    'samesite' => 'Lax',
-]);
-session_start();
-```
-
-| 屬性 | 效果 |
-|---|---|
-| `HttpOnly` | 阻止 JavaScript 透過 `document.cookie` 讀取 Session Cookie；瀏覽器仍會在符合條件的請求中攜帶它 |
-| `Secure` | Cookie 僅透過 HTTPS 傳送；正式環境須搭配全站 HTTPS |
-| `SameSite=Lax` | 限制跨站請求攜帶 Cookie；一般跨站頂層 GET 導覽仍可攜帶，不能取代 CSRF Token |
-
-正式 HTTPS 回應標頭示意：
-
-```http
-Set-Cookie: PHPSESSID=<由伺服器產生>; Path=/; Secure; HttpOnly; SameSite=Lax
-```
-
-本機 `http://localhost:8000` 實習將 `$cookieSecure` 設為 `false`；正式 HTTPS 必須改回 `true`。若 HTTPS 在反向代理終止，仍依已確認的部署設定啟用 Secure，不直接信任用戶可自行傳入的 `X-Forwarded-Proto`。
-
-登入成功後換發 SessionID；登出刪除 Cookie 時，Path、Domain 必須與原設定一致，並沿用 Secure、HttpOnly、SameSite。以 F12 → Application → Cookies 確認三項屬性；HttpOnly Cookie 在開發者工具中仍可查看。此設定屬於 Cookie 防護，與 CSP 標頭分開設定。
-
-參考：[PHP session_set_cookie_params](https://www.php.net/manual/en/function.session-set-cookie-params.php)。
+開啟 http://localhost:8000 。以 F12 Network、Application 觀察 POST、SessionID 換發及登出。
 
 ## STEP 07｜留言板功能
 
 提示詞：
 
 ```text
-依 TODO 逐步完成 Pure HTML 留言板：留言板編號、姓名、留言、純文字預覽、送出、搜尋、關鍵字顯示、留言清單及時間。新增使用 POST，搜尋使用 GET；實際 user_id 由 Session 取得。驗證空值與長度，使用 SQLite3 參數化查詢，新增成功採 Post/Redirect/Get。先完成安全基準，暫不套版。每次僅處理一個 TODO。
+依本步驟 逐步完成 Pure HTML 留言板：留言板編號、姓名、留言、純文字預覽、送出、搜尋、關鍵字顯示、留言清單及時間。新增使用 POST，搜尋使用 GET；實際 user_id 由 Session 取得。驗證空值與長度，使用 SQLite3 參數化查詢，新增成功採 Post/Redirect/Get。先完成安全基準，暫不套版。僅處理本步驟；若需一次修改多個檔案，先列出修改說明，取得我同意後執行。
 ```
 
 在另一個終端機載入 `.dev.env` 後檢查：
@@ -236,7 +195,7 @@ sqlite3 -header -column "$SQLITE_DB_PATH" 'SELECT * FROM comments;'
 
 ## STEP 08｜集中管理安全開關
 
-建議 `config/security.php` 初始設定（安全基準）：
+建議 `config/security.php` 初始設定（Cookie 與 CSP 於後續步驟啟用）：
 
 ```php
 <?php
@@ -245,11 +204,12 @@ return [
     'xss_stored'    => true,
     'xss_dom'       => true,
     'csrf'          => true,
+    'cookie'        => false, // STEP 10.1 完成後改為 true
     'csp'           => false,
 ];
 ```
 
-`true` 表示核心防禦啟用，`false` 表示指定教學情境；CSP 則表示啟用或停用。僅在對應模組完成且教師確認隔離環境後才切換單項。測試完立即恢復 true。
+`true` 表示核心防禦啟用，`false` 表示指定教學情境；CSP 則表示啟用或停用。僅在對應模組完成且教師確認隔離環境後才切換單項。測試完立即恢復 true。cookie 初始為 false，沿用 STEP 06 的 Session 設定；完成 STEP 10.1 後設為 true。
 
 | 開關 | 教學模組 | 修復模組 |
 |---|---|---|
@@ -257,6 +217,7 @@ return [
 | xss_stored | xss_stored_vuln.php | xss_stored_fix.php |
 | xss_dom | xss_dom_vuln.php | xss_dom_fix.php |
 | csrf | csrf_vuln.php | csrf_fix.php |
+| cookie | 沿用 STEP 06 Session 設定 | cookie_fix.php |
 
 提示詞：
 
@@ -294,6 +255,23 @@ return [
 
 驗收：正常、缺少、錯誤 Token、未登入四種情境；使用 SQLite 確認拒絕的請求沒有新增資料。
 
+### 10.1 Session Cookie 防護：fix 與開關
+
+提示詞：
+
+```text
+補上 STEP 06 暫緩的 Session Cookie 防護。使用 config/security.php 的 cookie Boolean 開關，true 載入 modules/cookie_fix.php，false 沿用 STEP 06 的 Session 設定，不另建弱化模組。開關僅由伺服器設定，不接受 GET、POST、Cookie 或前端控制。
+cookie_fix.php 必須在任何輸出及 session_start() 前載入，使用 session_set_cookie_params 設定 HttpOnly=true、SameSite=Lax；Secure 依明確的環境設定，本機 HTTP 為 false，正式 HTTPS 為 true，不直接信任外部傳入的 X-Forwarded-Proto。不得重複啟動 Session。登出刪除 Cookie 時，Path、Domain 及相關屬性須與原設定一致。保留登入成功換發 SessionID 與既有 CSRF 防護。
+完成後將 cookie 設為 true；後續階段保持啟用。需要一次修改多個檔案時，先列出原因、檔案清單、各檔目的、影響與驗證方式，取得我同意後執行。不要撰寫測試程式。
+```
+
+手動驗收：
+
+1. 以 F12 → Network 查看登入回應的 Set-Cookie，並在 Application → Cookies 確認 HttpOnly、SameSite=Lax；本機 HTTP 的 Secure 為 false，HTTPS 環境才驗證 Secure=true。
+2. 確認登入成功換發 SessionID、重新整理仍維持登入、POST 登出後無法存取留言板。
+3. 如需比較開關，僅於隔離環境切換，登出並清除既有 Session Cookie 後重新登入，避免沿用舊 Cookie 影響觀察；完成後恢復 cookie=true。
+
+HttpOnly 限制 JavaScript 讀取 Cookie；SameSite=Lax 不能取代 CSRF Token。cookie=true 表示啟用修復設定，本機 HTTP 的 Secure=false 不代表 cookie 開關關閉。
 ## STEP 11｜CSP 縱深防禦
 
 ```text
@@ -408,7 +386,7 @@ Nonce 每次回應重新產生，不可寫死或保存在 Session 重複使用�
 ## STEP 12｜Bootstrap 5 套版與驗收
 
 ```text
-使用 Bootstrap 5（jsDelivr CDN）美化登入與留言板，允許 jQuery 官方 CDN、Google Fonts 與 Font Awesome（cdnjs CSS + Web Fonts）；jQuery、Bootstrap 與 Font Awesome 版本固定並加入 SRI，保留原有功能及防禦。優先使用內建 class，必要 CSS 使用 public/aicus.css 與 aicus- 前綴。資源符合 CSP。先提出修改範圍，經確認後執行。完成後審查 XSS、CSRF、Session、Cookie、CSP、資料庫路徑及 Git 排除規則，列出實際測試與尚未驗證項目。
+使用 Bootstrap 5（jsDelivr CDN）美化登入與留言板，允許 jQuery 官方 CDN、Google Fonts 與 Font Awesome（cdnjs CSS + Web Fonts）；jQuery、Bootstrap 與 Font Awesome 版本固定並加入 SRI，保留原有功能及防禦。優先使用內建 class，必要 CSS 使用 public/aicus.css 與 aicus- 前綴。資源符合 CSP。若需一次修改多個檔案，先列出修改範圍與說明，取得我同意後執行。完成後審查 XSS、CSRF、Session、Cookie、CSP、資料庫路徑及 Git 排除規則，列出實際測試與尚未驗證項目。
 ```
 
 ```bash
@@ -429,7 +407,7 @@ git tag phase1-complete
 
 # 第二階段：SQL Injection 與 PDO
 
-沿用第一階段專案，不重建留言板。維持所有 XSS、CSRF 與 CSP 防禦。
+沿用第一階段專案，不重建留言板。維持所有 XSS、CSRF、Cookie 與 CSP 防禦。
 
 ## STEP 13｜備份與建立第二階段分支
 
@@ -449,13 +427,13 @@ php -m | grep -Ei '^(PDO|pdo_sqlite|sqlite3)$'
 提示詞：
 
 ```text
-閱讀 AGENTS.md、TODO.md 及第一階段程式。規劃第二階段：帳密登入、密碼雜湊、登入與留言板查詢的 SQL Injection 原理及防禦、SQLite3 參數化查詢、PDO Prepared Statement。維持第一階段安全機制。提出資料庫遷移與驗收方式，經確認後更新 TODO.md，不立即修改應用程式。
+閱讀 AGENTS.md 及第一階段程式。規劃第二階段：帳密登入、密碼雜湊、登入與留言板查詢的 SQL Injection 原理及防禦、SQLite3 參數化查詢、PDO Prepared Statement。維持第一階段安全機制。僅在回覆中提出資料庫遷移與驗收方式，不建立待辦文件，不修改應用程式。後續依教材步驟執行；需要一次修改多個檔案時，先列出修改說明，取得我同意後執行。
 ```
 
 ## STEP 14｜資料庫遷移與帳密登入
 
 ```text
-依 TODO 規劃 users 增加 password_hash 欄位的非破壞性遷移。使用 PHP password_hash() 建立虛構 student 的實習密碼雜湊，使用 password_verify() 驗證。不得儲存明文密碼，不在 Git 提交密碼。登入畫面改為帳號與密碼，移除直接登入按鈕及舊的免密碼登入入口。登入成功換發 SessionID，保留登入 CSRF 防護。失敗使用一致的錯誤訊息。先說明修改範圍及回復方式。
+依本步驟 規劃 users 增加 password_hash 欄位的非破壞性遷移。使用 PHP password_hash() 建立虛構 student 的實習密碼雜湊，使用 password_verify() 驗證。不得儲存明文密碼，不在 Git 提交密碼。登入畫面改為帳號與密碼，移除直接登入按鈕及舊的免密碼登入入口。登入成功換發 SessionID，保留登入 CSRF 防護。失敗使用一致的錯誤訊息。先說明修改範圍及回復方式。
 ```
 
 依 AI 提供且經審查的遷移指令執行，再檢查：
@@ -477,13 +455,13 @@ sqlite3 "$SQLITE_DB_PATH" '.schema users'
 ## STEP 16｜SQLite3 參數化查詢
 
 ```text
-逐一審查登入與留言板 SQL。說明 SQLite3 prepare、bindValue、execute 的角色，確保所有外部輸入以參數傳遞。排序欄位等無法參數化的 SQL 識別字使用固定白名單。保留 password_verify 與既有防禦。每次一個 TODO，提供實際測試結果。
+逐一審查登入與留言板 SQL。說明 SQLite3 prepare、bindValue、execute 的角色，確保所有外部輸入以參數傳遞。排序欄位等無法參數化的 SQL 識別字使用固定白名單。保留 password_verify 與既有防禦。僅處理本步驟，提供實際驗證結果；需要一次修改多個檔案時，先列出修改說明，取得我同意後執行。
 ```
 
 ## STEP 17｜導入 PDO
 
 ```text
-說明 SQLite3 與 PDO 的差異。依 TODO 將資料庫連線及查詢逐步改為 PDO SQLite，使用 prepare、execute 與適當的參數型態。每次連線啟用外鍵約束，錯誤不向使用者揭露敏感資訊。維持既有資料、帳密登入、留言板與所有安全防禦。多檔案修改須先取得同意。
+說明 SQLite3 與 PDO 的差異。依本步驟 將資料庫連線及查詢逐步改為 PDO SQLite，使用 prepare、execute 與適當的參數型態。每次連線啟用外鍵約束，錯誤不向使用者揭露敏感資訊。維持既有資料、帳密登入、留言板與所有安全防禦。多檔案修改須先取得同意。
 ```
 
 ```bash
@@ -496,7 +474,7 @@ php -S localhost:8000 -t public
 ## STEP 18｜最終安全審查
 
 ```text
-閱讀 AGENTS.md、TODO.md 與所有程式碼，進行安全審查。檢查 SQL Injection、密碼雜湊、登入繞過、Session、三種 XSS、CSRF、CSP、URL 驗證、環境設定、資料庫權限及 Web Document Root。列出高、中、低風險、檔案及行號、修復建議與驗證方式。區分教師指定教學情境與非預期漏洞；未測試標示未驗證。僅審查，不直接修改。
+閱讀 AGENTS.md 與所有程式碼，進行安全審查。檢查 SQL Injection、密碼雜湊、登入繞過、Session、cookie 開關與 cookie_fix.php、Cookie 屬性、三種 XSS、CSRF、CSP、URL 驗證、環境設定、資料庫權限及 Web Document Root。列出高、中、低風險、檔案及行號、修復建議與驗證方式。區分教師指定教學情境與非預期漏洞；未測試標示未驗證。僅審查，不直接修改。
 ```
 
 ```bash
@@ -527,15 +505,15 @@ php -S localhost:8000 -t public
 
 停止使用 Ctrl+C。僅載入自己建立並已審查的環境檔，因為 source 會執行 shell 內容。
 
-# 附錄 B｜通用 TODO 提示詞
+# 附錄 B｜通用逐步操作提示詞
 
 ```text
-閱讀 AGENTS.md 與 TODO.md，找出下一個未完成 TODO。說明目的、修改檔案、原因、影響與驗證方式。等待我確認後執行。完成後提供必要 Diff 與實際測試結果，未測試明確標示。不要擅自進行下一個 TODO。
+閱讀 AGENTS.md，依我貼上的教材 STEP 執行，不另建 TODO.md 或其他待辦文件。單一檔案修改直接執行；若需一次修改多個檔案，先說明目的、檔案清單、各檔修改原因、影響與驗證方式，等待我明確同意後執行。完成後提供必要 Diff 與執行情況，未驗證明確標示。除非我要求，不撰寫測試程式。不要擅自進行下一個 STEP。
 ```
 
 # 附錄 C｜學生繳交清單
 
-- [ ] AGENTS.md、TODO.md、初始化與遷移 SQL、環境設定範本
+- [ ] AGENTS.md、初始化與遷移 SQL、環境設定範本
 - [ ] 第一階段與第二階段 Git 提交紀錄
 - [ ] 登入、留言、搜尋功能驗證
 - [ ] 三種 XSS 與 CSRF 修復前後觀察紀錄
