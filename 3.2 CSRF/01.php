@@ -16,6 +16,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $_SESSION["role"] = "member " . date("Y-m-d H:i:s");
     }
 }
+setcookie("userid_cookie", "student " . date("Y-m-d H:i:s"));
+
 ?>
 
 <h2>SessionID 換發實驗 : <?= session_id() ?></h2>
