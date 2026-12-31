@@ -1,6 +1,7 @@
 # CSRF Token 使用 PHP
 
 1. Synchronizer Token
+
 ![alt text](image.png)
 
 伺服器將隨機產生的 token 儲存在 session，並要求每次修改資料的請求一併送出該 token。
@@ -36,6 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ```
 
 2. Signed Double Submit Cookie （不建議 Double Submit Cookie）
+
 ![alt text](image-1.png)
 
 Cookie 與表單欄位都帶有相同的隨機值，但簽章額外綁定目前的 session ID，避免攻擊者只修改 cookie 就能偽造 token。
