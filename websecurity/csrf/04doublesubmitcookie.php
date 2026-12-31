@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-$csrfSecret = getenv('CSRF_HMAC_KEY') ?: '';
+$csrfSecret = "1234";// getenv('CSRF_HMAC_KEY') ?: '';
 if ($csrfSecret === '') {
     throw new RuntimeException('CSRF_HMAC_KEY is not configured');
 }
